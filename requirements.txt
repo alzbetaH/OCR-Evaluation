@@ -1,0 +1,12 @@
+# basic
+numpy
+pandas
+scipy
+scikit-learn
+tqdm
+
+# notebooks
+jupyterlab
+ipywidgets
+notebook
+jupyterlab-widgets
