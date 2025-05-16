@@ -43,7 +43,11 @@ Dependencies and libraries can be installed simply by running:
 ```shell
     uv add DEP_NAME
 ```
-*(list of all dependencies -> `pyproject.tompl`, equivalent to `requirements.txt`)*
+*(list of all dependencies -> `pyproject.toml`, equivalent to `requirements.txt`)* If needed requirements can be always generated, based on the current dependencies configuration:
+
+```shell
+    uv export --no-hashes --no-emit-workspace > requirements.txt
+```
 
 For more information about `uv` check the documentation here **[uv-docs](https://docs.astral.sh/uv/)**.
 
