@@ -1,0 +1,250 @@
+[
+  {
+    "Filename": "173736378X_00000051",
+    "Perplexity": 26.748917805308555,
+    "MeanLogLikelihood_Overall": -3.286494016647339,
+    "TotalTokens": 396,
+    "LowLikelihoodTokenCount": 72,
+    "CriticalLikelihoodTokenCount": 14,
+    "PercentageLowLikelihood": 18.227848101265824,
+    "PercentageCriticalLikelihood": 3.5443037974683547,
+    "ReadabilityCategory": "Very Poor / Problematic",
+    "LogLikelihood_Min": -14.651077270507812,
+    "LogLikelihood_Median": -2.5984697341918945,
+    "LogLikelihood_Max": -0.003219661070033908,
+    "ProblematicTokensExamples": [
+      [
+        "die",
+        -7.161563873291016,
+        "<s> die Stadt angelegt wurde"
+      ],
+      [
+        "angelegt",
+        -14.651077270507812,
+        "<s> die Stadt angelegt wurde . Weil"
+      ],
+      [
+        "Weil",
+        -7.805577754974365,
+        "angelegt wurde . Weil somit innerhalb der"
+      ]
+    ]
+  },
+  {
+    "Filename": "173736378X_00000100",
+    "Perplexity": 18.14191612706587,
+    "MeanLogLikelihood_Overall": -2.8982250690460205,
+    "TotalTokens": 549,
+    "LowLikelihoodTokenCount": 86,
+    "CriticalLikelihoodTokenCount": 20,
+    "PercentageLowLikelihood": 15.693430656934307,
+    "PercentageCriticalLikelihood": 3.64963503649635,
+    "ReadabilityCategory": "Very Poor / Problematic",
+    "LogLikelihood_Min": -19.032440185546875,
+    "LogLikelihood_Median": -1.965702474117279,
+    "LogLikelihood_Max": -0.0007116645574569702,
+    "ProblematicTokensExamples": [
+      [
+        "Frieden",
+        -9.500418663024902,
+        "<s> Frieden von - 4"
+      ],
+      [
+        "von",
+        -6.307924270629883,
+        "<s> Frieden von - 4 das"
+      ],
+      [
+        "-",
+        -11.014436721801758,
+        "<s> Frieden von - 4 das befest"
+      ]
+    ]
+  },
+  {
+    "Filename": "173736378X_00000112",
+    "Perplexity": 22.028349057599215,
+    "MeanLogLikelihood_Overall": -3.09233021736145,
+    "TotalTokens": 587,
+    "LowLikelihoodTokenCount": 95,
+    "CriticalLikelihoodTokenCount": 27,
+    "PercentageLowLikelihood": 16.21160409556314,
+    "PercentageCriticalLikelihood": 4.607508532423208,
+    "ReadabilityCategory": "Very Poor / Problematic",
+    "LogLikelihood_Min": -15.925835609436035,
+    "LogLikelihood_Median": -2.0927568674087524,
+    "LogLikelihood_Max": -0.001647664001211524,
+    "ProblematicTokensExamples": [
+      [
+        "106",
+        -10.747990608215332,
+        "<s> 106 B ohle kann"
+      ],
+      [
+        "B",
+        -6.681084632873535,
+        "<s> 106 B ohle kann !"
+      ],
+      [
+        "ohle",
+        -10.074320793151855,
+        "<s> 106 B ohle kann ! -"
+      ]
+    ]
+  },
+  {
+    "Filename": "173736378X_00000120",
+    "Perplexity": 20.239918397515797,
+    "MeanLogLikelihood_Overall": -3.0076568126678467,
+    "TotalTokens": 638,
+    "LowLikelihoodTokenCount": 94,
+    "CriticalLikelihoodTokenCount": 21,
+    "PercentageLowLikelihood": 14.756671899529042,
+    "PercentageCriticalLikelihood": 3.296703296703297,
+    "ReadabilityCategory": "Poor",
+    "LogLikelihood_Min": -19.53226661682129,
+    "LogLikelihood_Median": -2.325568199157715,
+    "LogLikelihood_Max": -0.0002874914789572358,
+    "ProblematicTokensExamples": [
+      [
+        "11",
+        -7.1324872970581055,
+        "<s> 11 4 Ã¼ber -"
+      ],
+      [
+        "Ã¼ber",
+        -9.954302787780762,
+        "<s> 11 4 Ã¼ber - g ang"
+      ],
+      [
+        "g",
+        -8.584677696228027,
+        "4 Ã¼ber - g ang dieses so"
+      ]
+    ]
+  },
+  {
+    "Filename": "173736378X_00000128",
+    "Perplexity": 15.574111222868952,
+    "MeanLogLikelihood_Overall": -2.745609998703003,
+    "TotalTokens": 412,
+    "LowLikelihoodTokenCount": 57,
+    "CriticalLikelihoodTokenCount": 10,
+    "PercentageLowLikelihood": 13.86861313868613,
+    "PercentageCriticalLikelihood": 2.4330900243309004,
+    "ReadabilityCategory": "Poor",
+    "LogLikelihood_Min": -12.784756660461426,
+    "LogLikelihood_Median": -1.8570374250411987,
+    "LogLikelihood_Max": -0.0008142255246639252,
+    "ProblematicTokensExamples": [
+      [
+        "Zeit",
+        -7.325469970703125,
+        "<s> Zeit t afel ."
+      ],
+      [
+        "FÃ¼r",
+        -6.449974536895752,
+        "afel . ( FÃ¼r den Lehr stoff"
+      ],
+      [
+        "Lehr",
+        -6.89936637878418,
+        "( FÃ¼r den Lehr stoff des ersten"
+      ]
+    ]
+  },
+  {
+    "Filename": "173738812X_00000025",
+    "Perplexity": 16.896604333237725,
+    "MeanLogLikelihood_Overall": -2.8271126747131348,
+    "TotalTokens": 444,
+    "LowLikelihoodTokenCount": 65,
+    "CriticalLikelihoodTokenCount": 9,
+    "PercentageLowLikelihood": 14.672686230248308,
+    "PercentageCriticalLikelihood": 2.0316027088036117,
+    "ReadabilityCategory": "Poor",
+    "LogLikelihood_Min": -17.20592498779297,
+    "LogLikelihood_Median": -1.8459875583648682,
+    "LogLikelihood_Max": -0.0017928492743521929,
+    "ProblematicTokensExamples": [
+      [
+        "5",
+        -6.447380065917969,
+        "<s> 5 Beispiele eines Ã¤lteren"
+      ],
+      [
+        "Beispiele",
+        -9.105477333068848,
+        "<s> 5 Beispiele eines Ã¤lteren Bru"
+      ],
+      [
+        "eines",
+        -7.874187469482422,
+        "<s> 5 Beispiele eines Ã¤lteren Bru ders"
+      ]
+    ]
+  },
+  {
+    "Filename": "173738812X_00000096",
+    "Perplexity": 17.980840667947874,
+    "MeanLogLikelihood_Overall": -2.8893067836761475,
+    "TotalTokens": 705,
+    "LowLikelihoodTokenCount": 102,
+    "CriticalLikelihoodTokenCount": 14,
+    "PercentageLowLikelihood": 14.488636363636365,
+    "PercentageCriticalLikelihood": 1.9886363636363635,
+    "ReadabilityCategory": "Poor",
+    "LogLikelihood_Min": -16.498037338256836,
+    "LogLikelihood_Median": -2.2462440729141235,
+    "LogLikelihood_Max": -0.00010775939153973013,
+    "ProblematicTokensExamples": [
+      [
+        "-",
+        -6.084239959716797,
+        "<s> - 0 erÃ¶ffnete er"
+      ],
+      [
+        "0",
+        -6.46373176574707,
+        "<s> - 0 erÃ¶ffnete er ein"
+      ],
+      [
+        "erÃ¶ffnete",
+        -16.498037338256836,
+        "<s> - 0 erÃ¶ffnete er ein Feuer"
+      ]
+    ]
+  },
+  {
+    "Filename": "173738812X_00000109",
+    "Perplexity": 223.3854669129046,
+    "MeanLogLikelihood_Overall": -5.408898830413818,
+    "TotalTokens": 47,
+    "LowLikelihoodTokenCount": 12,
+    "CriticalLikelihoodTokenCount": 2,
+    "PercentageLowLikelihood": 26.08695652173913,
+    "PercentageCriticalLikelihood": 4.3478260869565215,
+    "ReadabilityCategory": "Very Poor / Problematic",
+    "LogLikelihood_Min": -15.959052085876465,
+    "LogLikelihood_Median": -5.044238805770874,
+    "LogLikelihood_Max": -1.9443283081054688,
+    "ProblematicTokensExamples": [
+      [
+        "-",
+        -6.0842437744140625,
+        "<s> - E m A"
+      ],
+      [
+        "E",
+        -6.202834606170654,
+        "<s> - E m A 5"
+      ],
+      [
+        "m",
+        -9.370092391967773,
+        "<s> - E m A 5 A"
+      ]
+    ]
+  }
+]
