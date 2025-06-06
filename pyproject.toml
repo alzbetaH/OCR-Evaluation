@@ -24,6 +24,9 @@ dependencies = [
     "pytorch_lightning>=2.5.0",
     "colored>=2.3.0",
     "termcolor>=3.1.0",
+    "spacy>=3.8.7",
+    "pip>=25.1.1",
+    "matplotlib>=3.10.3",
 ]
 
 [dependency-groups]
