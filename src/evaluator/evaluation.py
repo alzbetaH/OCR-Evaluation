@@ -1,10 +1,10 @@
 from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import List, Sequence, Tuple
-
+import os
 import math
 import statistics as stats
-
+import matplotlib
 import matplotlib.pyplot as plt
 from tabulate import tabulate
 
@@ -76,8 +76,6 @@ def statistics(
     if not gt_scorer_errors or not pred_scorer_errors:
         print("No errors to show statistics for.")
         return
-
-    # Descriptive statistics
     gt_stats = _describe(gt_scorer_errors)
     pred_stats = _describe(pred_scorer_errors)
 
@@ -109,8 +107,8 @@ def statistics(
     if show_plots:
         # Plot 1: Histograms of errors
         plt.figure()
-        plt.hist(gt_scorer_errors, bins=20, alpha=0.6, label="GT Scorer")
-        plt.hist(pred_scorer_errors, bins=20, alpha=0.6, label="Pred Scorer")
+        plt.hist(gt_scorer_errors, bins=10, alpha=0.6, label="GT Scorer")
+        plt.hist(pred_scorer_errors, bins=10, alpha=0.6, label="Pred Scorer")
         plt.title("Error Distributions")
         plt.xlabel("Error")
         plt.ylabel("Frequency")
