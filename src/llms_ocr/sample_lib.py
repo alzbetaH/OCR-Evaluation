@@ -1,5 +1,6 @@
 import torch
 import math
+import re
 
 
 def print_message(message: str) -> None:
@@ -132,3 +133,85 @@ def chunk_text_by_word(text, chunk_size=15, overlap_size=5):
             break
 
     return processed_chunks_data
+
+
+# ----------------------------------Rule based German Sentence Splitter--------------------------------------
+
+# Splits German text into sentences while preserving abbreviations and ellipses. Includes fixes for historical chars, and hyphen breaks.
+
+# German Abbreviation List
+GERMAN_ABBREVIATIONS = {
+    # Common
+    "z.B.", "u.a.", "u.U.", "d.h.", "ggf.", "bzw.", "etc.", "sog.", "ca.", "Nr.", "Dr.", "Prof.", "bspw.", "vgl.", "Fig.",
+    "Abb.", "Hr.", "Fr.", "bspw.", "evtl.", "ggf.", "bsp.", "i.d.R.", "Jan.", "Feb.", "Mrz.", "Apr.", "Mai.", "Jun.", "Jul.", "Aug.", "Sep.", "Okt.", "Nov.", "Dez.",
+    "Jh.", "St.", "Abs.", "S.", "Tab.", "Bd.", "Hrsg.", "Kap.", "Lit.", "s.", "Anm.", "bspw.", "dgl.", "u.Ä.", "usw.", "z.T.", "z.Z.", "zzgl.",
+    # Add more as needed for your documents
+}
+
+# Helpers for abbreviation protection and splitting
+def replace_historical_chars(text):
+    replacements = {
+        'ſ': 's',
+        'ʒ': 'z',
+        # Add more if needed
+    }
+    for old_char, new_char in replacements.items():
+        text = text.replace(old_char, new_char)
+    return text
+
+def fix_linebreak_hyphens(text):
+    pattern = re.compile(r'(\w+)[-\u2E17]\s+([a-zäöüß])', re.UNICODE)
+    while True:
+        new_text, count = pattern.subn(r'\1\2', text)
+        if count == 0:
+            break
+        text = new_text
+    return text
+
+# Rule-based sentence splitting
+def rule_based_split(
+    text,
+    allow_lowercase_start=True,
+    abbreviations=GERMAN_ABBREVIATIONS
+):
+    text = replace_historical_chars(text)
+    text = fix_linebreak_hyphens(text)
+
+    # Abbreviation protection as before
+    abbrev_core = [re.escape(abbr[:-1]) for abbr in abbreviations]
+    abbrev_pattern = re.compile(
+        r'\b(' + '|'.join(abbrev_core) + r')\.'    # Match abbr root + .
+        r'(\s*\d+(\.\d+)*)?'                       # Optional numbers/dots
+        r'\.',                                     # Final .
+        re.IGNORECASE
+    )
+    def replace_dots(m):
+        return m.group(0).replace('.', '<DOT>')
+    text = abbrev_pattern.sub(replace_dots, text)
+
+    # Protect ellipsis
+    text = text.replace("...", "<ELLIPSIS>")
+
+    # Sentence-ending pattern (fixed-width lookbehind)
+    # Match: . or ! or ? followed by optional " ' ) ] etc., whitespace, and then capital/lowercase
+    next_start = 'A-ZÄÖÜ'
+    if allow_lowercase_start:
+        next_start += 'a-zäöüß'
+    # Pattern: ([.!?][\"')\]\u201d\u2019\u00bb\u203a]?)(\s+)(?=[A-Za-zÄÖÜäöüß])
+    sentence_boundary = re.compile(
+        r'([.!?][\"\'\)\]\u201d\u2019\u00bb\u203a]?)(\s+)(?=[' + next_start + '])'
+    )
+
+    # Insert split marker
+    text = sentence_boundary.sub(r'\1<SPLIT>', text)
+
+    # Split on marker
+    sentences = text.split('<SPLIT>')
+
+    # Restore protected
+    sentences = [s.replace('<DOT>', '.').replace('<ELLIPSIS>', '...') for s in sentences]
+    return [s.strip() for s in sentences if s.strip()]
+
+
+# -------------------------------------------end-----------------------------------------------
+
