@@ -12,6 +12,12 @@ def print_message(message: str) -> None:
     print(message)
 
 
+def is_page_number(paragraph: str) -> bool:
+    pattern = re.compile(r"^\-?\s*\d+\s*\-?\s*ꝰ?$")
+    match = bool(pattern.fullmatch(paragraph.strip()))
+    return match
+
+
 def perplexity(text: str, model, tokenizer, max_length=512) -> float:
 
     inputs = tokenizer(text, return_tensors="pt", truncation=True)
@@ -27,8 +33,6 @@ def perplexity(text: str, model, tokenizer, max_length=512) -> float:
 def get_raw_paragraphs(xml_doc=None, page_num_detected=False, top_most=None):
     raw_paragraphs = {}
     for paragraph in xml_doc.text_regions:
-        if paragraph.lines == [] or paragraph.num_words == 0:
-            continue
         if top_most and (paragraph.id == top_most.id) and page_num_detected:
             continue
 
