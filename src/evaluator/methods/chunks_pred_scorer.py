@@ -4,7 +4,7 @@ from typing import Dict, Any
 
 import xml.etree.ElementTree as ET
 from src.evaluator.evaluation import ErrorScorerFromPred
-from llms_ocr.errors_calculator_chunks import ErrorsCalculator
+from src.llms_ocr.errors_calculator_chunks import ErrorsCalculator
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 
@@ -33,7 +33,7 @@ class ChunksPredScorer(ErrorScorerFromPred):
             if json_file_path.exists():
                 with open(json_file_path, "r") as f:
                     json_data = json.load(f)
-                    error_score = len(json_data.get(base_name))
+                    error_score = len(json_data.get("problematic_regions"))
         else:
             print("parinsg xml file")
             calc = ErrorsCalculator(

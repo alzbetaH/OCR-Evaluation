@@ -13,7 +13,7 @@ def print_message(message: str) -> None:
 
 
 def is_page_number(paragraph: str) -> bool:
-    pattern = re.compile(r"^\-?\s*\d+\s*\-?\s*ꝰ?$")
+    pattern = re.compile(r"^(?:- )?\d+(?: -)?$")
     match = bool(pattern.fullmatch(paragraph.strip()))
     return match
 
@@ -30,12 +30,9 @@ def perplexity(text: str, model, tokenizer, max_length=512) -> float:
         return math.exp(loss.item())
 
 
-def get_raw_paragraphs(xml_doc=None, page_num_detected=False, top_most=None):
+def get_raw_paragraphs(xml_doc=None):
     raw_paragraphs = {}
     for paragraph in xml_doc.text_regions:
-        if top_most and (paragraph.id == top_most.id) and page_num_detected:
-            continue
-
         text = "\n".join(line.text for line in paragraph.lines if line.text is not None)
         raw_paragraphs[paragraph.id] = text
     return raw_paragraphs
