@@ -149,11 +149,16 @@ GERMAN_ABBREVIATIONS = {
 }
 
 # Helpers for abbreviation protection and splitting
+
+import unicodedata
+
 def replace_historical_chars(text):
+    text = unicodedata.normalize("NFC", text)
     replacements = {
         'ſ': 's',
-        'ʒ': 'z',
-        # Add more if needed
+        'ʒ': 'z',  # LATIN SMALL LETTER EZH
+        'Ʒ': 'Z',  # LATIN CAPITAL LETTER EZH
+        'ƶ': 'z',  # LATIN SMALL LETTER EZH WITH CURL
     }
     for old_char, new_char in replacements.items():
         text = text.replace(old_char, new_char)
