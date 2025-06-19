@@ -27,6 +27,40 @@ class ErrorScorerFromPred(ABC):
         raise NotImplementedError
 
 
+def calculate_error_for_json_GT(
+    path_to_dataset: str | Path,
+    gt_scorer: ErrorScorerWithGt,
+    pred_scorer: ErrorScorerFromPred,
+) -> Tuple[List[float], List[float]]:
+    dataset_root = Path(path_to_dataset)
+    gt_folder = dataset_root / "error_score_gt"
+    pred_folder = dataset_root / "d2_0001-0100_without_marginalia"
+
+    gt_scorer_errors: List[float] = []
+    pred_scorer_errors: List[float] = []
+
+    for gt_json in gt_folder.glob("*.json"):
+        base_name = gt_json.stem
+
+        json_path = gt_folder / f"{base_name}.json"
+        pred_xml = pred_folder / f"{base_name}.xml"
+        if not (pred_xml.exists()):
+            continue
+        gt_error = gt_scorer.calculate_page_error_score(
+            json_path=json_path,
+            gt_image_path=None,
+            gt_xml_path=None,
+            pred_image_path=None,
+            pred_xml_path=pred_xml,
+        )
+        pred_error = pred_scorer.calculate_page_error_score(
+            image_path=None, xml_path=pred_xml
+        )
+        gt_scorer_errors.append(gt_error)
+        pred_scorer_errors.append(pred_error)
+    return gt_scorer_errors, pred_scorer_errors
+
+
 def calculate_error_for_dataset(
     path_to_dataset: str | Path,
     gt_scorer: ErrorScorerWithGt,
@@ -57,7 +91,10 @@ def calculate_error_for_dataset(
 
 def _describe(errors: Sequence[float]) -> dict[str, float]:
     if not errors:
-        return {k: math.nan for k in ("count", "mean", "median", "stdev", "min", "max", "rmse")}
+        return {
+            k: math.nan
+            for k in ("count", "mean", "median", "stdev", "min", "max", "rmse")
+        }
     return {
         "count": len(errors),
         "mean": stats.mean(errors),
@@ -96,8 +133,10 @@ def statistics(
         try:
             corr = stats.correlation(gt_scorer_errors, pred_scorer_errors)
             table.append(["Correlation", f"{corr:.4f}", "—"])
-            differences = [(a - b) for a, b in zip(gt_scorer_errors, pred_scorer_errors)]
-            pairwise_rmse = math.sqrt(stats.mean(d ** 2 for d in differences))
+            differences = [
+                (a - b) for a, b in zip(gt_scorer_errors, pred_scorer_errors)
+            ]
+            pairwise_rmse = math.sqrt(stats.mean(d**2 for d in differences))
             table.append(["GT vs Pred RMSE", f"{pairwise_rmse:.4f}", "—"])
         except Exception:
             pass
@@ -124,8 +163,12 @@ def statistics(
             plt.xlabel("GT Scorer Error")
             plt.ylabel("Pred Scorer Error")
             plt.grid(True)
-            plt.plot([min(gt_scorer_errors), max(gt_scorer_errors)],
-                     [min(gt_scorer_errors), max(gt_scorer_errors)],
-                     linestyle="--", color="gray", label="Ideal match")
+            plt.plot(
+                [min(gt_scorer_errors), max(gt_scorer_errors)],
+                [min(gt_scorer_errors), max(gt_scorer_errors)],
+                linestyle="--",
+                color="gray",
+                label="Ideal match",
+            )
             plt.legend()
             plt.show()
