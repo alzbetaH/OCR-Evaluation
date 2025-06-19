@@ -108,7 +108,6 @@ def chunk_text_by_word(text, chunk_size=15, overlap_size=5):
     return processed_chunks_data
 
 
-<<<<<<< HEAD
 # ----------------------------------Rule based German Sentence Splitter--------------------------------------
 
 # Splits German text into sentences while preserving abbreviations and ellipses. Includes fixes for historical chars, and hyphen breaks.
@@ -194,32 +193,3 @@ def rule_based_split(
 
 # -------------------------------------------end-----------------------------------------------
 
-=======
-def correct_characters(replacements, text):
-    for old, new in replacements.items():
-        text = text.replace(old, new)
-    return text
-
-
-def merge_split_words(text):
-    return re.sub(r"⸗\n*", "", text)
-
-
-def remove_newlines(text):
-    return re.sub(r"\n+", " ", text)
-
-
-def get_topmost_region(page):
-    min_y = float("inf")
-    top_region = None
-
-    for region in page.text_regions:
-        points = region.coords.points  # list of (x, y) tuples
-        region_min_y = min(y for x, y in points)
-
-        if region_min_y < min_y:
-            min_y = region_min_y
-            top_region = region
-
-    return top_region
->>>>>>> 075d8b4802f73c15acac46894d8105d44e8d13ec
