@@ -12,9 +12,9 @@ class NaiveGtScorer(ErrorScorerWithGt):
         pred_image_path: Path,
         pred_xml_path: Path,
     ) -> float:
-        return random.uniform(0, 100)
+        return random.uniform(0, 1)
 
 
 class NaivePredScorer(ErrorScorerFromPred):
     def calculate_page_error_score(self, image_path: Path, xml_path: Path) -> float:
-        return random.uniform(0, 100)
+        return random.uniform(0, 1)
