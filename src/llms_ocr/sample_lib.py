@@ -18,6 +18,14 @@ def is_page_number(paragraph: str) -> bool:
     return match
 
 
+def merge_split_words(text):
+    return re.sub(r"⸗\n*", "", text)
+
+
+def remove_newlines(text):
+    return re.sub(r"\n+", " ", text)
+
+
 def perplexity(text: str, model, tokenizer, max_length=512) -> float:
 
     inputs = tokenizer(text, return_tensors="pt", truncation=True)
