@@ -31,11 +31,12 @@ def calculate_error_for_json_GT(
     path_to_dataset: str | Path,
     gt_scorer: ErrorScorerWithGt,
     pred_scorer: ErrorScorerFromPred,
-) -> Tuple[List[float], List[float]]:
+) -> Tuple[List[float], List[float], List[float]]:
     dataset_root = Path(path_to_dataset)
     gt_folder = dataset_root / "error_score_gt"
     pred_folder = dataset_root / "d2_0001-0100_without_marginalia"
 
+    page_ids: List[str] = []
     gt_scorer_errors: List[float] = []
     pred_scorer_errors: List[float] = []
 
@@ -56,9 +57,10 @@ def calculate_error_for_json_GT(
         pred_error = pred_scorer.calculate_page_error_score(
             image_path=None, xml_path=pred_xml
         )
+        page_ids.append(base_name)
         gt_scorer_errors.append(gt_error)
         pred_scorer_errors.append(pred_error)
-    return gt_scorer_errors, pred_scorer_errors
+    return gt_scorer_errors, pred_scorer_errors, page_ids
 
 
 def calculate_error_for_dataset(
