@@ -6,6 +6,7 @@ import math
 import statistics as stats
 import matplotlib
 import matplotlib.pyplot as plt
+import numpy as np
 from tabulate import tabulate
 
 
@@ -31,12 +32,11 @@ def calculate_error_for_json_GT(
     path_to_dataset: str | Path,
     gt_scorer: ErrorScorerWithGt,
     pred_scorer: ErrorScorerFromPred,
-) -> Tuple[List[float], List[float], List[float]]:
+) -> Tuple[List[float], List[float]]:
     dataset_root = Path(path_to_dataset)
     gt_folder = dataset_root / "error_score_gt"
     pred_folder = dataset_root / "d2_0001-0100_without_marginalia"
 
-    page_ids: List[str] = []
     gt_scorer_errors: List[float] = []
     pred_scorer_errors: List[float] = []
 
@@ -57,10 +57,9 @@ def calculate_error_for_json_GT(
         pred_error = pred_scorer.calculate_page_error_score(
             image_path=None, xml_path=pred_xml
         )
-        page_ids.append(base_name)
         gt_scorer_errors.append(gt_error)
         pred_scorer_errors.append(pred_error)
-    return gt_scorer_errors, pred_scorer_errors, page_ids
+    return gt_scorer_errors, pred_scorer_errors
 
 
 def calculate_error_for_dataset(
@@ -105,6 +104,10 @@ def _describe(errors: Sequence[float]) -> dict[str, float]:
         "min": min(errors),
         "max": max(errors),
     }
+
+
+def moving_average(data, window_size):
+    return np.convolve(data, np.ones(window_size) / window_size, mode="valid")
 
 
 def statistics(
@@ -173,4 +176,32 @@ def statistics(
                 label="Ideal match",
             )
             plt.legend()
+            plt.show()
+
+            window_size = 15
+            smoothed_truth = moving_average(gt_scorer_errors, window_size)
+            smoothed_pred = moving_average(pred_scorer_errors, window_size)
+
+            x_values = range(window_size - 1, len(gt_scorer_errors))
+
+            plt.figure(figsize=(12, 6))
+            plt.plot(
+                x_values,
+                smoothed_truth,
+                label="Ground Truth (smoothed)",
+                linewidth=2,
+                color="green",
+            )
+            plt.plot(
+                x_values,
+                smoothed_pred,
+                label="Prediction (smoothed)",
+                linewidth=2,
+                color="red",
+            )
+            plt.title("Smoothed Ground Truth vs Prediction")
+            plt.xlabel("Page index")
+            plt.ylabel("Error score")
+            plt.legend()
+            plt.grid(True, linestyle="--", alpha=0.5)
             plt.show()
