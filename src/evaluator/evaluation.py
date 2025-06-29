@@ -6,6 +6,7 @@ import math
 import statistics as stats
 import matplotlib
 import matplotlib.pyplot as plt
+import numpy as np
 from tabulate import tabulate
 
 
@@ -105,6 +106,10 @@ def _describe(errors: Sequence[float]) -> dict[str, float]:
     }
 
 
+def moving_average(data, window_size):
+    return np.convolve(data, np.ones(window_size) / window_size, mode="valid")
+
+
 def statistics(
     gt_scorer_errors: Sequence[float],
     pred_scorer_errors: Sequence[float],
@@ -171,4 +176,32 @@ def statistics(
                 label="Ideal match",
             )
             plt.legend()
+            plt.show()
+
+            window_size = 15
+            smoothed_truth = moving_average(gt_scorer_errors, window_size)
+            smoothed_pred = moving_average(pred_scorer_errors, window_size)
+
+            x_values = range(window_size - 1, len(gt_scorer_errors))
+
+            plt.figure(figsize=(12, 6))
+            plt.plot(
+                x_values,
+                smoothed_truth,
+                label="Ground Truth (smoothed)",
+                linewidth=2,
+                color="green",
+            )
+            plt.plot(
+                x_values,
+                smoothed_pred,
+                label="Prediction (smoothed)",
+                linewidth=2,
+                color="red",
+            )
+            plt.title("Smoothed Ground Truth vs Prediction")
+            plt.xlabel("Page index")
+            plt.ylabel("Error score")
+            plt.legend()
+            plt.grid(True, linestyle="--", alpha=0.5)
             plt.show()
