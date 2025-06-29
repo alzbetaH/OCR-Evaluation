@@ -7,30 +7,151 @@ import statistics as stats
 import matplotlib
 import matplotlib.pyplot as plt
 from tabulate import tabulate
+from evaluator.page_parser import *
 
 
 class ErrorScorerWithGt(ABC):
     @abstractmethod
-    def calculate_page_error_score(
-        self,
-        gt_image_path: Path,
-        gt_xml_path: Path,
-        pred_image_path: Path,
-        pred_xml_path: Path,
-    ) -> float:
+    def calculate_detailed_error_scores(
+            self,
+            gt_page: Page,
+            pred_page: Page,
+    ) -> Page:  # return the (error) annotated pred_page
         raise NotImplementedError
 
 
 class ErrorScorerFromPred(ABC):
+
     @abstractmethod
-    def calculate_page_error_score(self, image_path: Path, xml_path: Path) -> float:
+    def calculate_detailed_error_scores(
+            self,
+            pred_page: Page,
+    ) -> Page:  # return the (error) annotated pred_page
         raise NotImplementedError
 
 
+def calculate_detailed_annotated_pages(
+        path_to_dataset: Path,
+        gt_scorer: ErrorScorerWithGt,
+        pred_scorer: ErrorScorerFromPred,
+) -> Page:
+    dataset_root = Path(path_to_dataset)
+    gt_folder = dataset_root / "d2_0001-0100_with_marginalia"
+    pred_folder = dataset_root / "d2_0001-0100_without_marginalia"
+
+    original_gt_pages: List[Page] = []
+    annotated_by_gt: List[Page] = []
+    annotated_by_pred: List[Page] = []
+
+    for gt_xml in gt_folder.glob("*.xml"):
+        base = gt_xml.stem
+        pred_xml = pred_folder / f"{base}.xml"
+
+        if not pred_xml.exists():
+            continue
+
+        gt_page = parse_page_from_xml(gt_xml)
+        pred_page_for_gt = parse_page_from_xml(pred_xml)
+        pred_page_for_pred = parse_page_from_xml(pred_xml)
+
+        annotated_gt = gt_scorer.calculate_detailed_error_scores(gt_page, pred_page_for_gt)
+        annotated_pred = pred_scorer.calculate_detailed_error_scores(pred_page_for_pred)
+
+        annotated_by_gt.append(annotated_gt)
+        annotated_by_pred.append(annotated_pred)
+        original_gt_pages.append(gt_page)
+
+    return annotated_by_gt, annotated_by_pred, original_gt_pages
+
+from pathlib import Path
+from typing import List, Optional
+
+# ---------------------------------------------------------------------------
+def detailed_statistics(
+    gt_annotated_pages: List[Page],
+    pred_annotated_pages: List[Page],
+    original_gt_pages: List[Page],
+    output_dir: Optional[Path | str] = None,
+) -> None:
+    # collect one scalar error score per page
+    gt_scores = [p.calculate_total_relative_error_score() for p in gt_annotated_pages]
+    pred_scores = [p.calculate_total_relative_error_score() for p in pred_annotated_pages]
+
+    # averages
+    avg_gt = sum(gt_scores) / len(gt_scores) if gt_scores else float("nan")
+    avg_pred = sum(pred_scores) / len(pred_scores) if pred_scores else float("nan")
+
+    # RMSE between GT and prediction
+    import math
+    rmse = math.sqrt(
+        sum((g - p) ** 2 for g, p in zip(gt_scores, pred_scores)) / len(gt_scores)
+    ) if gt_scores else float("nan")
+
+    # console report -------------------------------------------------------
+    print(f"\n––– page-level error statistics –––")
+    print(f"GT pages   : μ = {avg_gt:.4f}")
+    print(f"Pred pages : μ = {avg_pred:.4f}")
+    print(f"RMSE       :   {rmse:.4f}\n")
+
+    for gt_page_raw, gt_page_err, pred_page_err in zip(
+        original_gt_pages, gt_annotated_pages, pred_annotated_pages
+    ):
+
+        if output_dir is not None: # visualized if output is set
+            stem = (
+                gt_page_raw.image_path.stem
+                if gt_page_raw.image_path is not None
+                else gt_page_raw.name
+            )
+
+            out_path = Path(output_dir)
+            out_path.mkdir(parents=True, exist_ok=True)
+
+            # --- region overlays ------------------------------------------------
+            gt_regions_img   = visualize_text_regions(gt_page_raw)
+            pred_regions_img = visualize_text_regions(pred_page_err)
+
+            gt_regions_path   = out_path / f"{stem}_1_text_regions_gt.png"
+            pred_regions_path = out_path / f"{stem}_2_text_regions_pred.png"
+
+            print(f"Saving {gt_regions_path}")
+            gt_regions_img.save(gt_regions_path)
+
+            print(f"Saving {pred_regions_path}")
+            pred_regions_img.save(pred_regions_path)
+
+            # --- error overlays -------------------------------------------------
+            gt_err_img   = visualize_error_regions(gt_page_err)
+            pred_err_img = visualize_error_regions(pred_page_err)
+
+            gt_err_path   = out_path / f"{stem}_3_error_overlay_gt.png"
+            pred_err_path = out_path / f"{stem}_4_error_overlay_pred.png"
+
+            print(f"Saving {gt_err_path}")
+            gt_err_img.save(gt_err_path)
+
+            print(f"Saving {pred_err_path}")
+            pred_err_img.save(pred_err_path)
+
+            # --- gradient text-error visualisations -----------------------------
+            gt_text_err_img = visualize_text_errors(gt_page_err)
+            pred_text_err_img = visualize_text_errors(pred_page_err)
+
+            gt_text_err_path = out_path / f"{stem}_5_text_errors_gt.png"
+            pred_text_err_path = out_path / f"{stem}_6_text_errors_pred.png"
+
+            print(f"Saving {gt_text_err_path}")
+            gt_text_err_img.save(gt_text_err_path)
+
+            print(f"Saving {pred_text_err_path}")
+            pred_text_err_img.save(pred_text_err_path)
+
+
+# deprecated
 def calculate_error_for_json_GT(
-    path_to_dataset: str | Path,
-    gt_scorer: ErrorScorerWithGt,
-    pred_scorer: ErrorScorerFromPred,
+        path_to_dataset: str | Path,
+        gt_scorer: ErrorScorerWithGt,
+        pred_scorer: ErrorScorerFromPred,
 ) -> Tuple[List[float], List[float]]:
     dataset_root = Path(path_to_dataset)
     gt_folder = dataset_root / "error_score_gt"
@@ -61,10 +182,11 @@ def calculate_error_for_json_GT(
     return gt_scorer_errors, pred_scorer_errors
 
 
+# deprecated
 def calculate_error_for_dataset(
-    path_to_dataset: str | Path,
-    gt_scorer: ErrorScorerWithGt,
-    pred_scorer: ErrorScorerFromPred,
+        path_to_dataset: str | Path,
+        gt_scorer: ErrorScorerWithGt,
+        pred_scorer: ErrorScorerFromPred,
 ) -> Tuple[List[float], List[float]]:
     dataset_root = Path(path_to_dataset)
     gt_folder = dataset_root / "d2_0001-0100_with_marginalia"
@@ -104,11 +226,11 @@ def _describe(errors: Sequence[float]) -> dict[str, float]:
         "max": max(errors),
     }
 
-
+# deprecated
 def statistics(
-    gt_scorer_errors: Sequence[float],
-    pred_scorer_errors: Sequence[float],
-    show_plots: bool = True,
+        gt_scorer_errors: Sequence[float],
+        pred_scorer_errors: Sequence[float],
+        show_plots: bool = True,
 ) -> None:
     if not gt_scorer_errors or not pred_scorer_errors:
         print("No errors to show statistics for.")
@@ -136,7 +258,7 @@ def statistics(
             differences = [
                 (a - b) for a, b in zip(gt_scorer_errors, pred_scorer_errors)
             ]
-            pairwise_rmse = math.sqrt(stats.mean(d**2 for d in differences))
+            pairwise_rmse = math.sqrt(stats.mean(d ** 2 for d in differences))
             table.append(["GT vs Pred RMSE", f"{pairwise_rmse:.4f}", "—"])
         except Exception:
             pass
