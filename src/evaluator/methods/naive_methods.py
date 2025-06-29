@@ -1,20 +1,13 @@
 import random
 from pathlib import Path
 
+from evaluator.page_parser import *
 from src.evaluator.evaluation import ErrorScorerWithGt, ErrorScorerFromPred
 
-
-class NaiveGtScorer(ErrorScorerWithGt):
-    def calculate_page_error_score(
-        self,
-        gt_image_path: Path,
-        gt_xml_path: Path,
-        pred_image_path: Path,
-        pred_xml_path: Path,
-    ) -> float:
-        return random.uniform(0, 1)
-
-
 class NaivePredScorer(ErrorScorerFromPred):
-    def calculate_page_error_score(self, image_path: Path, xml_path: Path) -> float:
-        return random.uniform(0, 1)
+    def calculate_detailed_error_scores(self, pred_page: Page) -> Page:
+        for word in pred_page.iter_words():
+            score = random.uniform(0.0, 1.0)
+            word.word_error_score = score
+            word.error_type = ErrorType.ERROR if score > 0.5 else ErrorType.NONE
+        return pred_page
