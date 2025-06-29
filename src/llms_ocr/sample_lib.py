@@ -13,9 +13,17 @@ def print_message(message: str) -> None:
 
 
 def is_page_number(paragraph: str) -> bool:
-    pattern = re.compile(r"^(?:- )?\d+(?: -)?$")
+    pattern = re.compile(r"^(?:[—\-]\s*)?\d+(?:\s*[—\-])?$")
     match = bool(pattern.fullmatch(paragraph.strip()))
     return match
+
+
+def merge_split_words(text):
+    return re.sub(r"⸗\n*", "", text)
+
+
+def remove_newlines(text):
+    return re.sub(r"\n+", " ", text)
 
 
 def perplexity(text: str, model, tokenizer, max_length=512) -> float:
@@ -108,6 +116,30 @@ def chunk_text_by_word(text, chunk_size=15, overlap_size=5):
     return processed_chunks_data
 
 
+def get_word_to_line_mapping(xml_doc=None):
+    """
+    Simple function to map every word to its line ID.
+
+    Returns:
+        dict: {paragraph_id: [line_id, line_id, ...]}
+              where each line_id corresponds to a word position
+    """
+    word_line_mappings = {}
+
+    for paragraph in xml_doc.text_regions:
+        word_line_ids = []
+
+        for line in paragraph.lines:
+            if line.text is not None:
+                words_in_line = line.text.split()
+                # Add the line ID for each word in this line
+                word_line_ids.extend([line.id] * len(words_in_line))
+
+        word_line_mappings[paragraph.id] = word_line_ids
+
+    return word_line_mappings
+
+
 # ----------------------------------Rule based German Sentence Splitter--------------------------------------
 
 # Splits German text into sentences while preserving abbreviations and ellipses. Includes fixes for historical chars, and hyphen breaks.
@@ -115,9 +147,59 @@ def chunk_text_by_word(text, chunk_size=15, overlap_size=5):
 # German Abbreviation List
 GERMAN_ABBREVIATIONS = {
     # Common
-    "z.B.", "u.a.", "u.U.", "d.h.", "ggf.", "bzw.", "etc.", "sog.", "ca.", "Nr.", "Dr.", "Prof.", "bspw.", "vgl.", "Fig.",
-    "Abb.", "Hr.", "Fr.", "bspw.", "evtl.", "ggf.", "bsp.", "i.d.R.", "Jan.", "Feb.", "Mrz.", "Apr.", "Mai.", "Jun.", "Jul.", "Aug.", "Sep.", "Okt.", "Nov.", "Dez.",
-    "Jh.", "St.", "Abs.", "S.", "Tab.", "Bd.", "Hrsg.", "Kap.", "Lit.", "s.", "Anm.", "bspw.", "dgl.", "u.Ä.", "usw.", "z.T.", "z.Z.", "zzgl.",
+    "z.B.",
+    "u.a.",
+    "u.U.",
+    "d.h.",
+    "ggf.",
+    "bzw.",
+    "etc.",
+    "sog.",
+    "ca.",
+    "Nr.",
+    "Dr.",
+    "Prof.",
+    "bspw.",
+    "vgl.",
+    "Fig.",
+    "Abb.",
+    "Hr.",
+    "Fr.",
+    "bspw.",
+    "evtl.",
+    "ggf.",
+    "bsp.",
+    "i.d.R.",
+    "Jan.",
+    "Feb.",
+    "Mrz.",
+    "Apr.",
+    "Mai.",
+    "Jun.",
+    "Jul.",
+    "Aug.",
+    "Sep.",
+    "Okt.",
+    "Nov.",
+    "Dez.",
+    "Jh.",
+    "St.",
+    "Abs.",
+    "S.",
+    "Tab.",
+    "Bd.",
+    "Hrsg.",
+    "Kap.",
+    "Lit.",
+    "s.",
+    "Anm.",
+    "bspw.",
+    "dgl.",
+    "u.Ä.",
+    "usw.",
+    "z.T.",
+    "z.Z.",
+    "zzgl.",
     # Add more as needed for your documents
 }
 
@@ -125,32 +207,33 @@ GERMAN_ABBREVIATIONS = {
 
 import unicodedata
 
+
 def replace_historical_chars(text):
     text = unicodedata.normalize("NFC", text)
     replacements = {
-        'ſ': 's',
-        'ʒ': 'z',  # LATIN SMALL LETTER EZH
-        'Ʒ': 'Z',  # LATIN CAPITAL LETTER EZH
-        'ƶ': 'z',  # LATIN SMALL LETTER EZH WITH CURL
+        "ſ": "s",
+        "ʒ": "z",  # LATIN SMALL LETTER EZH
+        "Ʒ": "Z",  # LATIN CAPITAL LETTER EZH
+        "ƶ": "z",  # LATIN SMALL LETTER EZH WITH CURL
     }
     for old_char, new_char in replacements.items():
         text = text.replace(old_char, new_char)
     return text
 
+
 def fix_linebreak_hyphens(text):
-    pattern = re.compile(r'(\w+)[-\u2E17]\s+([a-zäöüß])', re.UNICODE)
+    pattern = re.compile(r"(\w+)[-\u2E17]\s+([a-zäöüß])", re.UNICODE)
     while True:
-        new_text, count = pattern.subn(r'\1\2', text)
+        new_text, count = pattern.subn(r"\1\2", text)
         if count == 0:
             break
         text = new_text
     return text
 
+
 # Rule-based sentence splitting
 def rule_based_split(
-    text,
-    allow_lowercase_start=True,
-    abbreviations=GERMAN_ABBREVIATIONS
+    text, allow_lowercase_start=True, abbreviations=GERMAN_ABBREVIATIONS
 ):
     text = replace_historical_chars(text)
     text = fix_linebreak_hyphens(text)
@@ -158,13 +241,15 @@ def rule_based_split(
     # Abbreviation protection as before
     abbrev_core = [re.escape(abbr[:-1]) for abbr in abbreviations]
     abbrev_pattern = re.compile(
-        r'\b(' + '|'.join(abbrev_core) + r')\.'    # Match abbr root + .
-        r'(\s*\d+(\.\d+)*)?'                       # Optional numbers/dots
-        r'\.',                                     # Final .
-        re.IGNORECASE
+        r"\b(" + "|".join(abbrev_core) + r")\."  # Match abbr root + .
+        r"(\s*\d+(\.\d+)*)?"  # Optional numbers/dots
+        r"\.",  # Final .
+        re.IGNORECASE,
     )
+
     def replace_dots(m):
-        return m.group(0).replace('.', '<DOT>')
+        return m.group(0).replace(".", "<DOT>")
+
     text = abbrev_pattern.sub(replace_dots, text)
 
     # Protect ellipsis
@@ -172,24 +257,22 @@ def rule_based_split(
 
     # Sentence-ending pattern (fixed-width lookbehind)
     # Match: . or ! or ? followed by optional " ' ) ] etc., whitespace, and then capital/lowercase
-    next_start = 'A-ZÄÖÜ'
+    next_start = "A-ZÄÖÜ"
     if allow_lowercase_start:
-        next_start += 'a-zäöüß'
+        next_start += "a-zäöüß"
     # Pattern: ([.!?][\"')\]\u201d\u2019\u00bb\u203a]?)(\s+)(?=[A-Za-zÄÖÜäöüß])
     sentence_boundary = re.compile(
-        r'([.!?][\"\'\)\]\u201d\u2019\u00bb\u203a]?)(\s+)(?=[' + next_start + '])'
+        r"([.!?][\"\'\)\]\u201d\u2019\u00bb\u203a]?)(\s+)(?=[" + next_start + "])"
     )
 
     # Insert split marker
-    text = sentence_boundary.sub(r'\1<SPLIT>', text)
+    text = sentence_boundary.sub(r"\1<SPLIT>", text)
 
     # Split on marker
-    sentences = text.split('<SPLIT>')
+    sentences = text.split("<SPLIT>")
 
     # Restore protected
-    sentences = [s.replace('<DOT>', '.').replace('<ELLIPSIS>', '...') for s in sentences]
+    sentences = [
+        s.replace("<DOT>", ".").replace("<ELLIPSIS>", "...") for s in sentences
+    ]
     return [s.strip() for s in sentences if s.strip()]
-
-
-# -------------------------------------------end-----------------------------------------------
-
