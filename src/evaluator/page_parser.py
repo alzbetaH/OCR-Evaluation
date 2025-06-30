@@ -1,5 +1,4 @@
 from __future__ import annotations
-
 import xml.etree.ElementTree as ET  # ✅ Needed for ET.parse
 from dataclasses import dataclass, field
 from enum import Enum, auto
@@ -31,6 +30,9 @@ class ErrorType(Enum):
 class Page:
     xml_path: Path
     name: str = field(init=False)
+    overwrite_page_error:float = -1.0 # This can overwrite the page error for approaches that dont use word level errors (e.g. manual)
+    imageHeight: int = 0
+    imageWidth: int = 0
     image_path: Optional[Path] = None
     text_regions: List[TextRegion] = field(default_factory=list)
 
@@ -53,6 +55,8 @@ class Page:
         return errors, total
 
     def calculate_total_relative_error_score(self) -> float:
+        if (self.overwrite_page_error != -1):
+            return self.overwrite_page_error # overwrite if set manually
         errors, total = self.get_amount_of_error_vs_total()
         return errors / total if total else 0.0
 
@@ -101,8 +105,135 @@ def _enum_from_string(enum_cls, value: str, default):
 def _split_into_words(text: str) -> List[str]:
     return [token for token in text.strip().split() if token]
 
+def load_pages(folder: Path) -> List[Page]:
+    xml_files: List[Path] = [
+        p for p in folder.iterdir() if p.is_file() and p.suffix.lower() == ".xml"
+    ]
+    return [parse_page_from_annotated_xml(p) for p in xml_files]
 
-def parse_page_from_xml(xml_path: Path) -> Page:
+
+def save_pages(pages: List[Page], output_folder: Path) -> List[Path]:
+    output_folder.mkdir(parents=True, exist_ok=True)
+    written: List[Path] = []
+    for page in pages:                        # preserve incoming order
+        out_path = parse_annotated_xml_from_page(page, output_folder)
+        written.append(out_path)
+    return written
+
+
+
+
+def parse_annotated_xml_from_page(page: Page, output_path: Path) -> Path:
+    if output_path.is_dir() or output_path.suffix == "":
+        output_file = output_path / f"{page.name}.xml"
+    else:
+        output_file = output_path
+    output_file.parent.mkdir(parents=True, exist_ok=True)
+
+    # root <Page> -------------------------------------------------------------
+    page_el = ET.Element(
+        "Page",
+        {
+
+            "imageFilename": page.image_path.name
+                             if page.image_path else page.name,
+            "imageHeight": str(page.imageHeight),
+            "imageWidth":  str(page.imageWidth),
+            "orientation": "0.0",
+            "overwritePageError": str(page.overwrite_page_error),
+        },
+    )
+
+    # regions → lines → words -------------------------------------------------
+    for region in page.text_regions:
+        region_el = ET.SubElement(
+            page_el, "TextRegion",
+            {"id": region.id, "type": region.type.name.lower()}
+        )
+        ET.SubElement(region_el, "Coords", {"points": region.coords})
+
+        for line in region.lines:
+            line_el = ET.SubElement(
+                region_el, "TextLine",
+                {"id": line.id, "text": str(line)}   # ← line text attribute
+            )
+            ET.SubElement(line_el, "Coords", {"points": line.coords})
+
+            for idx, word in enumerate(line.words, 1):
+                attrs = {
+                    "id":   f"{line.id}-w_{idx:04d}",
+                    "text": word.text,                 # ← word text attribute
+                }
+                if word.word_error_score is not None:
+                    attrs["error_score"] = f"{word.word_error_score:.3f}"
+                if word.error_type is not ErrorType.NONE:
+                    attrs["error_type"] = word.error_type.name.lower()
+
+                ET.SubElement(line_el, "Word", attrs)
+
+    # pretty-print (ElementTree ≥3.9) ----------------------------------------
+    tree = ET.ElementTree(page_el)
+    if hasattr(ET, "indent"):                # Python 3.9+
+        ET.indent(tree, space="  ")
+        tree.write(output_file, encoding="utf-8", xml_declaration=True)
+    else:                                     # fallback for 3.8 and earlier
+        import xml.dom.minidom as minidom
+        xml_str = ET.tostring(page_el, encoding="utf-8")
+        pretty_xml = (
+            minidom.parseString(xml_str)
+            .toprettyxml(indent="  ", encoding="utf-8")
+        )
+        output_file.write_bytes(pretty_xml)
+
+    return output_file
+
+
+def parse_page_from_annotated_xml(xml_path: Path) -> Page:
+    tree = ET.parse(xml_path)
+    root = tree.getroot()
+    page = Page(xml_path=xml_path)
+
+    page.imageHeight = int(root.attrib.get("imageHeight", 0))
+    page.imageWidth = int(root.attrib.get("imageWidth", 0))
+    page.image_path = (
+        (xml_path.parent / root.attrib["imageFilename"]).resolve()
+        if "imageFilename" in root.attrib
+        else None
+    )
+    page.overwrite_page_error = float(root.attrib.get("overwritePageError", -1))
+
+    for region_el in root.findall("TextRegion"):
+        region = TextRegion(
+            coords=region_el.findtext("Coords points", default=""),
+            id=region_el.attrib["id"],
+            type=_region_type_from_xml(region_el.attrib.get("type", "")),
+        )
+
+        for line_el in region_el.findall("TextLine"):
+            line = TextLine(
+                coords=line_el.findtext("Coords points", default=""),
+                id=line_el.attrib["id"],
+            )
+
+            for word_el in line_el.findall("Word"):
+                word = Word(
+                    text=word_el.attrib.get("text", ""),
+                    word_error_score=(
+                        float(word_el.attrib["error_score"])
+                        if "error_score" in word_el.attrib
+                        else None
+                    ),
+                    error_type=_error_type_from_xml(word_el.attrib.get("error_type", "")),
+                )
+                line.words.append(word)
+
+            region.lines.append(line)
+
+        page.text_regions.append(region)
+
+    return page
+
+def parse_raw_page_from_xml(xml_path: Path) -> Page:
     tree = ET.parse(xml_path)
     root = tree.getroot()
 
@@ -113,6 +244,8 @@ def parse_page_from_xml(xml_path: Path) -> Page:
     page = Page(xml_path=xml_path)
 
     img_filename = page_el.attrib.get("imageFilename")
+    page.imageHeight = page_el.attrib.get("imageHeight")
+    page.imageWidth = page_el.attrib.get("imageWidth")
     if img_filename:
         # If the filename ends with .png but not .nrm.png, convert it to .nrm.png
         if img_filename.lower().endswith(".png") and not img_filename.lower().endswith(".bin.png"):
@@ -162,7 +295,7 @@ def parse_page_from_xml(xml_path: Path) -> Page:
         page.text_regions.append(region)
     return page
 
-# ---------------------- visualize methods -----------------------------
+# ---------------------- private  methods -----------------------------
 def _coords_to_pts(coords: str) -> List[Tuple[int, int]]:
     return [
         (int(x), int(y))
@@ -186,6 +319,25 @@ def _fill_single_layer(
     for poly in polys:
         draw.polygon(poly, fill=rgba)
     base.alpha_composite(layer)
+
+def _region_type_from_xml(value: str) -> RegionType:
+    """
+    Convert the lower-case string stored in the XML back to a RegionType enum.
+    Unknown values fall back to RegionType.OTHER (rather than raising).
+    """
+    lookup: Dict[str, RegionType] = {t.name.lower(): t for t in RegionType}
+    return lookup.get(value.lower(), RegionType.OTHER)
+
+
+def _error_type_from_xml(value: str) -> ErrorType:
+    """
+    Convert the lower-case string stored in the XML back to an ErrorType enum.
+    Missing / “none” → ErrorType.NONE.
+    """
+    if not value:
+        return ErrorType.NONE
+    lookup: Dict[str, ErrorType] = {t.name.lower(): t for t in ErrorType}
+    return lookup.get(value.lower(), ErrorType.NONE)
 
 
 def visualize_text_regions(page: Page) -> Image.Image:
@@ -359,17 +511,8 @@ def visualize_error_regions(page: Page) -> Image.Image:
     return base
 
 def visualize_text_errors(page: Page) -> Image.Image:
-    """
-    Render the page’s text on a blank canvas, colouring each *Word* by its
-    individual `word_error_score` (0 = green … 0.5 = yellow … 1 = red).
-
-    The relative order of regions/lines/words is preserved; every TextLine is
-    drawn on its own line on the canvas.
-    """
-    # ------------------------------------------------------------------ imports
     from PIL import Image, ImageDraw, ImageFont
 
-    # ------------------------------------------------------------------ helpers
     def _score_to_rgba(score: float, alpha: int = 255) -> tuple[int, int, int, int]:
         """
         Map `score` ∈ [0, 1] → RGBA:
@@ -384,16 +527,11 @@ def visualize_text_errors(page: Page) -> Image.Image:
             r, g = 255, int(255 * (1 - t))
         return r, g, 0, alpha
 
-    # ------------------------------------------------------------------ font
     try:
-        # Same font family & generous size so colours are obvious
         font = ImageFont.truetype("DejaVuSans-Bold.ttf", size=40)
     except OSError:
         font = ImageFont.load_default()
 
-    # ------------------------------------------------------------------ layout pass 1: measure
-    #   • collect all TextLine objects in the original reading order
-    #   • compute maximum line width & total canvas height
     margin     = 40                       # space around the text block
     line_gap   = 12                       # vertical gap between lines
     space_w, _ = font.getbbox(" ")[2:]    # width of a single space (for word gaps)
