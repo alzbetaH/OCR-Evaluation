@@ -1361,6 +1361,7 @@ dependencies = [
     { name = "accelerate" },
     { name = "colored" },
     { name = "evaluate" },
+    { name = "levenshtein" },
     { name = "matplotlib" },
     { name = "notebook" },
     { name = "numpy" },
@@ -1368,6 +1369,7 @@ dependencies = [
     { name = "pandas" },
     { name = "pip" },
     { name = "python-dotenv" },
+    { name = "python-levenshtein" },
     { name = "pytorch-lightning" },
     { name = "scikit-learn" },
     { name = "scipy" },
@@ -1393,6 +1395,7 @@ requires-dist = [
     { name = "accelerate", specifier = ">=1.7.0" },
     { name = "colored", specifier = ">=2.3.0" },
     { name = "evaluate", specifier = ">=0.4.3" },
+    { name = "levenshtein", specifier = ">=0.27.1" },
     { name = "matplotlib", specifier = ">=3.10.3" },
     { name = "notebook", specifier = ">=7.4.2" },
     { name = "numpy", specifier = ">=2.2.5" },
@@ -1400,6 +1403,7 @@ requires-dist = [
     { name = "pandas", specifier = ">=2.2.3" },
     { name = "pip", specifier = ">=25.1.1" },
     { name = "python-dotenv", specifier = ">=1.1.0" },
+    { name = "python-levenshtein", specifier = ">=0.27.1" },
     { name = "pytorch-lightning", specifier = ">=2.5.0" },
     { name = "scikit-learn", specifier = ">=1.6.1" },
     { name = "scipy", specifier = ">=1.15.3" },
@@ -2596,6 +2600,18 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/9e/de/d3144a0bceede957f961e975f3752760fbe390d57fbe194baf709d8f1f7b/python_json_logger-3.3.0.tar.gz", hash = "sha256:12b7e74b17775e7d565129296105bbe3910842d9d0eb083fc83a6a617aa8df84", size = 16642 }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/08/20/0f2523b9e50a8052bc6a8b732dfc8568abbdc42010aef03a2d750bdab3b2/python_json_logger-3.3.0-py3-none-any.whl", hash = "sha256:dd980fae8cffb24c13caf6e158d3d61c0d6d22342f932cb6e9deedab3d35eec7", size = 15163 },
+]
+
+[[package]]
+name = "python-levenshtein"
+version = "0.27.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "levenshtein" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/13/f6/d865a565b7eeef4b5f9a18accafb03d5730c712420fc84a3a40555f7ea6b/python_levenshtein-0.27.1.tar.gz", hash = "sha256:3a5314a011016d373d309a68e875fd029caaa692ad3f32e78319299648045f11", size = 12326 }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/2a/95/8c8fd923b0a702388da4f9e0368f490d123cc5224279e6a083984304a15e/python_levenshtein-0.27.1-py3-none-any.whl", hash = "sha256:e1a4bc2a70284b2ebc4c505646142fecd0f831e49aa04ed972995895aec57396", size = 9426 },
 ]
 
 [[package]]
