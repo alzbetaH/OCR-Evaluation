@@ -1,7 +1,7 @@
 import random
 from pathlib import Path
 
-from evaluator.page_parser import *
+from src.evaluator.page_parser import *
 from src.evaluator.evaluation import ErrorScorerWithGt, ErrorScorerFromPred
 
 class NaivePredScorer(ErrorScorerFromPred):

@@ -300,19 +300,7 @@ class ErrorsCalculator:
             json.dump(data, f, ensure_ascii=False)
 
     def create_results_dataframe(self, base_name):
-        """
-        Create a pandas DataFrame with all word-level information.
-
-        Returns:
-            pd.DataFrame: DataFrame with columns:
-                - word: the processed word
-                - line_id: XML line ID where the word came from
-                - paragraph_id: paragraph ID (if available)
-                - word_position: position within the entire page
-                - perplexity: smoothed perplexity score
-                - is_error: boolean flag if word is considered an error
-                - page_id: page identifier
-        """
+        
         if not self.all_word_texts:
             return pd.DataFrame()
 
