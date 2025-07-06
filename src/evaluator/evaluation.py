@@ -130,6 +130,23 @@ def print_error_visualization_for_pages(pages: List[Page], output_dir: Optional[
         print(f"Saving {pred_err_path}")
         err_img.save(pred_err_path)
 
+def print_error_gradient_text_for_pages(pages: List[Page], output_dir: Optional[Path | str]):
+    out_path = Path(output_dir)
+    out_path.mkdir(parents=True, exist_ok=True)
+    for page in pages:
+        stem = (
+            page.image_path.stem
+            if page.image_path is not None
+            else page.name
+        )
+        err_img = visualize_text_errors(page)
+        pred_err_path = out_path / f"{stem}_gradient_text.png"
+        print(f"Saving {pred_err_path}")
+        err_img.save(pred_err_path)
+
+
+
+
 def print_region_layout_visualization_for_pages(pages: List[Page], output_dir: Optional[Path | str]):
     out_path = Path(output_dir)
     out_path.mkdir(parents=True, exist_ok=True)
@@ -180,6 +197,20 @@ def calulate_statistics_for_page_sets(
     }
 
     print( "\n".join(f"{k:<10}: {v:.4g}" if isinstance(v, float) else f"{k:<10}: {v}" for k, v in stats.items() ) )
+
+
+    # --- Top differences -----------------------------------------------------
+    diffs = [
+        (name, abs(scores1[name] - scores2[name]), scores1[name], scores2[name])
+        for name in common_names
+    ]
+    top_diffs = sorted(diffs, key=lambda x: x[1], reverse=True)[:5]
+
+    print("\nTop 5 pages by absolute error score difference:")
+    for name, diff, s1, s2 in top_diffs:
+        print(f"{name:<30} | Score1: {s1:.4f} | Score2: {s2:.4f} | Diff: {diff:.4f}")
+
+
     # --- Visualisations ------------------------------------------------------
     if draw_plots:
         _draw_scatter(arr1, arr2)

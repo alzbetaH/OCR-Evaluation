@@ -25,6 +25,7 @@ class ErrorType(Enum):
     HALLUCINATION =auto()
     MISSING = auto()
     ERROR = auto()
+    MERGE = auto()
 
 @dataclass
 class Page:
@@ -50,7 +51,7 @@ class Page:
         errors = 0
         for w in self.iter_words():
             total += 1
-            if w.error_type is not ErrorType.NONE:
+            if w.error_type.value != ErrorType.NONE.value:
                 errors += 1
         return errors, total
 
@@ -597,3 +598,15 @@ def visualize_text_errors(page: Page) -> Image.Image:
         y_cursor += line_height + line_gap
 
     return canvas
+
+def reduce_to_common_page_by_name(pages1 : List[Page], pages2 : List[Page]):
+    # Get the set of page names from each list
+    names1 = {page.name for page in pages1}
+    names2 = {page.name for page in pages2}
+
+    # Determine the intersection (common names)
+    common_names = names1 & names2
+
+    # Filter each list in-place
+    pages1[:] = [page for page in pages1 if page.name in common_names]
+    pages2[:] = [page for page in pages2 if page.name in common_names]
