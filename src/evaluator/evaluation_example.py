@@ -6,7 +6,7 @@ from src.evaluator.evaluation import *
 from src.evaluator.methods.naive_methods import  NaivePredScorer
 from src.evaluator.methods.manual_gt_scorer import ManualGTScorer
 from src.evaluator.methods.overlay_gt_scorer import OverlayGtScorer
-from evaluator.page_parser import *
+from src.evaluator.page_parser import *
 
 # define dataset path here (put the path of  where your data is for me its just in root/data
 dataset_path = Path(__file__).resolve().parents[2]/ "data"
@@ -20,12 +20,15 @@ gt_annotated_pages, original_gt_pages = calculate_annotated_pages_with_gt_scorer
 pred_annotated_pages = calculate_annotated_pages_with_pred_scorer(dataset_path, NaivePredScorer())
 # example how to load from files
 manually_annotated_pages = load_pages(Path(__file__).resolve().parents[2]/"data/manual_annotation_approach")
+# example how to load data_subset (annotated errors with naive scorer
+subset_pages = load_pages(Path(__file__).resolve().parents[2]/"data/data_subset")
 
 # if you want to visualize the error overlay
 # print_error_visualization_for_pages(gt_annotated_pages, Path(__file__).resolve().parents[0]/"output/visualization")
+# print_region_layout_visualization_for_pages(subset_pages,  Path(__file__).resolve().parents[0]/"output/visualization_subset")
 
 # how to save pages
-# save_pages(gt_annotated_pages, Path(__file__).resolve().parents[2]/"data/gt_overlay_approach")
+# save_pages(gt_annotated_pages, Path(__file__).resolve().parents[2]/"data/your_approach")
 
 calulate_statistics_for_page_sets(gt_annotated_pages, manually_annotated_pages, True)
 

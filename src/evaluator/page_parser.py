@@ -105,11 +105,11 @@ def _enum_from_string(enum_cls, value: str, default):
 def _split_into_words(text: str) -> List[str]:
     return [token for token in text.strip().split() if token]
 
-def load_pages(folder: Path) -> List[Page]:
+def load_pages(folder: Path, image_path: Optional[Path] = Path(__file__).resolve().parents[2] / "data" / "d2_0001-0100_without_marginalia") -> List[Page]:
     xml_files: List[Path] = [
         p for p in folder.iterdir() if p.is_file() and p.suffix.lower() == ".xml"
     ]
-    return [parse_page_from_annotated_xml(p) for p in xml_files]
+    return [parse_page_from_annotated_xml(p, image_path) for p in xml_files]
 
 
 def save_pages(pages: List[Page], output_folder: Path) -> List[Path]:
@@ -188,7 +188,7 @@ def parse_annotated_xml_from_page(page: Page, output_path: Path) -> Path:
     return output_file
 
 
-def parse_page_from_annotated_xml(xml_path: Path) -> Page:
+def parse_page_from_annotated_xml(xml_path: Path, image_path : Path) -> Page:
     tree = ET.parse(xml_path)
     root = tree.getroot()
     page = Page(xml_path=xml_path)
@@ -196,22 +196,24 @@ def parse_page_from_annotated_xml(xml_path: Path) -> Page:
     page.imageHeight = int(root.attrib.get("imageHeight", 0))
     page.imageWidth = int(root.attrib.get("imageWidth", 0))
     page.image_path = (
-        (xml_path.parent / root.attrib["imageFilename"]).resolve()
+        (image_path / root.attrib["imageFilename"]).resolve()
         if "imageFilename" in root.attrib
         else None
     )
     page.overwrite_page_error = float(root.attrib.get("overwritePageError", -1))
 
     for region_el in root.findall("TextRegion"):
+        coords_el = region_el.find("Coords")
         region = TextRegion(
-            coords=region_el.findtext("Coords points", default=""),
+            coords=coords_el.attrib.get("points", "") if coords_el is not None else "",
             id=region_el.attrib["id"],
             type=_region_type_from_xml(region_el.attrib.get("type", "")),
         )
 
         for line_el in region_el.findall("TextLine"):
+            line_coords_el = line_el.find("Coords")
             line = TextLine(
-                coords=line_el.findtext("Coords points", default=""),
+                coords=line_coords_el.attrib.get("points", "") if line_coords_el is not None else "",
                 id=line_el.attrib["id"],
             )
 
@@ -367,7 +369,8 @@ def visualize_text_regions(page: Page) -> Image.Image:
             continue
         pts = _coords_to_pts(region.coords)
         if pts:
-            bucket[region.type].append(pts)
+            key = RegionType[region.type.name]  # convert to the canonical class
+            bucket[key].append(pts)
 
     for r_type, polys in bucket.items():
         _, col = REGION_COLORS[r_type]
@@ -411,7 +414,6 @@ def _text_dims(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.ImageFont) 
         left, top, right, bottom = font.getbbox(text)
         return right - left, bottom - top
     return font.getsize(text)                        # legacy
-
 
 def visualize_error_regions(page: Page) -> Image.Image:
     """
