@@ -130,6 +130,20 @@ def print_error_visualization_for_pages(pages: List[Page], output_dir: Optional[
         print(f"Saving {pred_err_path}")
         err_img.save(pred_err_path)
 
+def print_region_layout_visualization_for_pages(pages: List[Page], output_dir: Optional[Path | str]):
+    out_path = Path(output_dir)
+    out_path.mkdir(parents=True, exist_ok=True)
+    for page in pages:
+        stem = (
+            page.image_path.stem
+            if page.image_path is not None
+            else page.name
+        )
+        layout_img = visualize_text_regions(page)
+        layout_path = out_path / f"{stem}_region_layout_overlay.png"
+        print(f"Saving {layout_path}")
+        layout_img.save(layout_path)
+
 def calulate_statistics_for_page_sets(
     page_set_1: List[Page],
     page_set_2: List[Page],
