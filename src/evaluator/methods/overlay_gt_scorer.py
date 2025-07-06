@@ -5,7 +5,7 @@ import xml.etree.ElementTree as ET
 from PIL import Image, ImageDraw, ImageColor, ImageFont
 from shapely.geometry import Polygon, MultiPolygon, GeometryCollection
 from shapely.ops import unary_union
-from evaluator.page_parser import *
+from src.evaluator.page_parser import *
 from src.evaluator.evaluation import ErrorScorerWithGt
 
 
@@ -27,9 +27,7 @@ _OVERLAP_THRESHOLD = 0.30  # IoU ≥ 0.5  ⇒  “high overlap”
 def _coords_to_poly(coords: str) -> Polygon:
     pts = [
         (int(x), int(y))
-        for x, y in (
-            p.split(",") for p in coords.strip().split() if "," in p
-        )
+        for x, y in (p.split(",") for p in coords.strip().split() if "," in p)
     ]
     return Polygon(pts).buffer(0) if pts else Polygon()
 
@@ -45,7 +43,7 @@ def _iou(a: Polygon, b: Polygon) -> float:
 class OverlayGtScorer(ErrorScorerWithGt):
     # ──────────────────────────────────────────────────────────────────────────
     LINE_COVERAGE_THRESHOLD = 0.85
-    REGION_IOU_THRESHOLD    = 0.30
+    REGION_IOU_THRESHOLD = 0.30
 
     def calculate_detailed_error_scores(
         self,
@@ -56,16 +54,14 @@ class OverlayGtScorer(ErrorScorerWithGt):
             (_coords_to_poly(r.coords), r.type) for r in gt_page.text_regions
         ]
 
-
-            # --- scoring loop ------------------------------------------------------
+        # --- scoring loop ------------------------------------------------------
         for pred_region in pred_page.text_regions:
             region_poly = _coords_to_poly(pred_region.coords)
 
             for line in pred_region.lines:
                 line_poly = _coords_to_poly(line.coords)
                 # Invalid / empty geometry  →  error
-                if (line_poly.is_empty or not line_poly.is_valid
-                        or line_poly.area == 0):
+                if line_poly.is_empty or not line_poly.is_valid or line_poly.area == 0:
                     line.set_linescore(ErrorType.ERROR, 1.0)
                     continue
 
@@ -89,14 +85,13 @@ class OverlayGtScorer(ErrorScorerWithGt):
                     line.set_linescore(ErrorType.HALLUCINATION, 1.0)
                     continue
 
-
                 # -------- step 2: paragraph-like GT region ---------------------
                 if best_gt_type in _PARAGRAPH_LIKE:
-                    line.set_linescore(ErrorType.NONE, (1 - best_coverage)*4)
+                    line.set_linescore(ErrorType.NONE, (1 - best_coverage) * 4)
                     continue
 
                 # -------- step 3: non-paragraph GT region ----------------------
-                if (region_poly.is_empty or not region_poly.is_valid):
+                if region_poly.is_empty or not region_poly.is_valid:
                     line.set_linescore(ErrorType.ERROR, 1.0)
                     continue
 
@@ -110,6 +105,7 @@ class OverlayGtScorer(ErrorScorerWithGt):
 
 def _best_iou(poly: Polygon, gt_polys: Iterable[Polygon]) -> float:
     return max((_iou(poly, p) for p in gt_polys), default=0.0)
+
 
 def _set_line_score(
     line: TextLine,
