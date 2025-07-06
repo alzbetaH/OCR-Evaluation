@@ -8,7 +8,7 @@ import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
 from tabulate import tabulate
-from evaluator.page_parser import *
+from src.evaluator.page_parser import *
 from dataclasses import dataclass
 from math import sqrt
 import numpy as np
