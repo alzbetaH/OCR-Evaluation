@@ -5,7 +5,7 @@ import xml.etree.ElementTree as ET
 from PIL import Image, ImageDraw, ImageColor, ImageFont
 from shapely.geometry import Polygon, MultiPolygon, GeometryCollection
 from shapely.ops import unary_union
-from evaluator.page_parser import *
+from src.evaluator.page_parser import *
 from src.evaluator.evaluation import ErrorScorerWithGt
 
 
