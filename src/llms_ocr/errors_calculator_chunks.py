@@ -21,22 +21,26 @@ from src.llms_ocr.sample_lib import (
 
 class ErrorsCalculator:
     """
-    Calculates word-level perplexity, identifies problematic regions,
-    and saves the results to JSON files for a given dataset.
+    Calculates word-level perplexity, identifies problematic regions.   
+    Args:
+        model (Any): The language model used for perplexity calculation.
+        tokenizer (Any): The tokenizer corresponding to the model.
+        chunk_size (int): Size of text chunks for processing.
+        overlap_size (int): Size of overlap between chunks.
+    Returns:
+        json_data (dict): Contains page-level results including problematic regions.
+        df_results (pd.DataFrame): DataFrame with detailed word-level results.
     """
 
     def __init__(
         self,
         model: Any,
         tokenizer: Any,
-        z_score_threshold: float = 1.0,
         chunk_size: int = 20,
         overlap_size: int = 15,
-        out_json_dir: str = Path("../../data/json"),
     ):
         self.model = model
         self.tokenizer = tokenizer
-        self.z_score_threshold = z_score_threshold
         self.ppl_threshold = 125
         self.chunk_size = chunk_size
         self.overlap_size = overlap_size
@@ -45,9 +49,8 @@ class ErrorsCalculator:
         self.all_word_ppl_counts = []
         self.all_word_texts = []
         self.all_word_line_ids = []
-        self.all_word_paragraph_ids = []  # Track paragraph IDs for each word
+        self.all_word_paragraph_ids = []  
         self.word_smoothed_ppl_page = []
-        self.out_json_dir = out_json_dir
 
     def process_paragraph(self, paragraph_text_raw: str, paragraph_id: str) -> str:
         """
@@ -112,6 +115,18 @@ class ErrorsCalculator:
         return corrected_paragraph_text, final_line_ids
 
     def get_words_per_paragraph_metrics(self, par_text: str):
+        """
+        Calculates word-level perplexity for a paragraph, returning smoothed perplexity values.
+
+        Args:
+            par_text (str): The text of the paragraph to analyze.
+
+        Returns:
+            tuple: A tuple containing:
+                - paragraph_words (list): List of words in the paragraph.
+                - word_ppl_sums (np.ndarray): Array of perplexity sums for each word.
+                - word_ppl_counts (np.ndarray): Array of counts for each word.
+        """
 
         paragraph_words = par_text.split()
         total_words_in_paragraph = len(paragraph_words)
@@ -156,6 +171,12 @@ class ErrorsCalculator:
         return paragraph_words, word_ppl_sums_para.values, word_ppl_counts_para.values
 
     def process_page(self, xml_file: Path):
+        """
+        Processes a single page of XML, extracting and analyzing text data.
+
+        Args:
+            xml_file (Path): The path to the XML file to process.
+        """
         base_name = xml_file.stem
         self.problematic_regions = []
         self.all_word_ppl_sums = []
@@ -176,7 +197,6 @@ class ErrorsCalculator:
             # page number has its own paragraph => correct
             elif is_page_number(raw_paragraphs[para_idx]):
                 # Process page number but skip perplexity calculation
-                print(f"  Page number detected: {raw_paragraphs[para_idx]}")
                 processed_para, final_line_ids = (
                     self.process_paragraph_with_line_mapping(
                         paragraph_text_raw=raw_paragraphs[para_idx],
@@ -289,18 +309,50 @@ class ErrorsCalculator:
 
         return json_data, df_results
 
-    def save_results(self, data, out_json_dir, file_name="results.json"):
+    def save_json(self, data, out_dir, file_name="results.json"):
         """
         Saves the results of the processing to a JSON file.
+        Args:
+            data (dict): The data to save.
+            out_dir (str): The directory where the JSON file will be saved.
+            file_name (str): The name of the JSON file.
         """
-        if not os.path.exists(self.out_json_dir):
-            os.makedirs(self.out_json_dir)
+        if not os.path.exists(out_dir):
+            os.makedirs(out_dir)
 
-        with open(os.path.join(out_json_dir, file_name), "w", encoding="utf-8") as f:
+        with open(os.path.join(out_dir, file_name), "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False)
 
+    def save_dataframe(self, df, out_dir, file_name="results.csv"):
+        """
+        Saves the results DataFrame to a CSV file.
+        Args:
+            df (pd.DataFrame): The DataFrame to save.
+            out_dir (str): The directory where the CSV file will be saved.
+            file_name (str): The name of the CSV file.  
+        """
+        if not os.path.exists(out_dir):
+            os.makedirs(out_dir)
+
+        df.to_csv(os.path.join(out_dir, file_name), index=False, encoding="utf-8")
+
     def create_results_dataframe(self, base_name):
-        
+        """Creates a DataFrame with detailed results for each word on the page.
+
+        Args:
+            base_name (str): The base name of the page (used for the page_id).
+
+        Returns:
+            pd.DataFrame: A DataFrame containing detailed results with columns:
+            - word: The text of the word.
+            - line_id: The ID of the line (from original xml) the word is on.
+            - paragraph_id: The ID of the paragraph (from original xml) the word is in.
+            - word_position: The position of the word in the text.
+            - perplexity: The smoothed perplexity score for the word.
+            - is_error: Whether the word is considered an error based on its perplexity.
+            - page_id: The ID of the page the word is on.
+        """
+
         if not self.all_word_texts:
             return pd.DataFrame()
 
