@@ -4,14 +4,27 @@ import math
 
 import Levenshtein
 from src.evaluator.page_parser import *
-from src.evaluator.evaluation import ErrorScorerWithGt, ErrorScorerFromPred
+from src.evaluator.evaluation import ErrorScorerFromPred
 
 
 class ChunksPredScorer(ErrorScorerFromPred):
+    """Class to calculate detailed error scores for words in a page based on their perplexity values.
+    It normalizes the perplexity values using a sigmoid function and assigns error types based on the normalized scores.
+
+    Args:
+        data_base_dir (Path): The base directory where the CSV files with perplexity values are stored.
+    """
+
     def __init__(self, data_base_dir: Path = None):
         self.data_base_dir = data_base_dir
 
     def normalize_text(self, text: str) -> str:
+        """Normalizes the text by converting it to lowercase and replacing specific characters.
+        Args:
+            text (str): The text to normalize.
+        Returns:
+            str: The normalized text.
+        """
         return (
             text.lower()
             .replace("ſ", "s")
@@ -21,11 +34,25 @@ class ChunksPredScorer(ErrorScorerFromPred):
         )
 
     def sigmoid_normalize(self, perplexity, midpoint=100, steepness=0.1):
-
+        """Applies a sigmoid function to normalize the perplexity value.
+        Args:
+            perplexity (float): The perplexity value to normalize.
+            midpoint (float): The midpoint of the sigmoid function.
+            steepness (float): The steepness of the sigmoid function.
+        Returns:
+            float: The normalized score between 0 and 1.
+        """
         return 1 / (1 + math.exp(-steepness * (perplexity - midpoint)))
 
     def calculate_detailed_error_scores(self, pred_page: Page) -> Page:
+        """Calculates detailed error scores for each word in the predicted page based on perplexity values.
+        Args:
+            pred_page (Page): The predicted page containing words to score.
+        Returns:
+            Page: The updated page with error scores and types assigned to each word.
+        """
         page_words = list(pred_page.iter_words())
+
         csv_path = self.data_base_dir / f"{pred_page.name}.csv"
 
         try:
@@ -54,17 +81,12 @@ class ChunksPredScorer(ErrorScorerFromPred):
             )
 
             if word.text.endswith("⸗") and next_word:
-                # print(
-                #     f"Checking broken hyphenated word: {word.text} + {next_word.text}"
-                # )
+
                 combined = word.text.rstrip("⸗") + next_word.text.replace("⸗", "")
                 combined = self.normalize_text(combined)
-                # print(f"Combined word: {combined}")
                 lev_dist = Levenshtein.distance(combined, csv_word.lower())
                 if lev_dist <= max(1, int(0.3 * len(csv_word))):
-                    # print(
-                    #     f"Matched broken hyphenated word: {combined} with CSV word: {csv_word}"
-                    # )
+
                     word.word_error_score = norm_score
                     next_word.word_error_score = norm_score
                     word.error_type = (
