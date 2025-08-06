@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 from pagexml.parser import parse_pagexml_file
 
-from src.llms_ocr.sample_lib import (
+from llms_ocr.common import (
     perplexity,
     get_raw_paragraphs,
     get_word_to_line_mapping,
