@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 from pagexml.parser import parse_pagexml_file
 
-from llms_ocr.common import (
+from src.llms_ocr.common import (
     perplexity,
     get_raw_paragraphs,
     get_word_to_line_mapping,
@@ -21,7 +21,7 @@ from llms_ocr.common import (
 
 class ErrorsCalculator:
     """
-    Calculates word-level perplexity, identifies problematic regions.   
+    Calculates word-level perplexity, identifies problematic regions.
     Args:
         model (Any): The language model used for perplexity calculation.
         tokenizer (Any): The tokenizer corresponding to the model.
@@ -41,7 +41,7 @@ class ErrorsCalculator:
     ):
         self.model = model
         self.tokenizer = tokenizer
-        self.ppl_threshold = 125
+        self.ppl_threshold = 158
         self.chunk_size = chunk_size
         self.overlap_size = overlap_size
         self.problematic_regions = []
@@ -49,7 +49,7 @@ class ErrorsCalculator:
         self.all_word_ppl_counts = []
         self.all_word_texts = []
         self.all_word_line_ids = []
-        self.all_word_paragraph_ids = []  
+        self.all_word_paragraph_ids = []
         self.word_smoothed_ppl_page = []
 
     def process_paragraph(self, paragraph_text_raw: str, paragraph_id: str) -> str:
@@ -164,10 +164,6 @@ class ErrorsCalculator:
         if pd.isna(paragraph_mean_ppl_smoothed):
             paragraph_mean_ppl_smoothed = 0.0
 
-        print(
-            f"  Mean Perplexity of paragraph (Smoothed Average for Paragraph): {paragraph_mean_ppl_smoothed:.2f}"
-        )
-
         return paragraph_words, word_ppl_sums_para.values, word_ppl_counts_para.values
 
     def process_page(self, xml_file: Path):
@@ -185,11 +181,15 @@ class ErrorsCalculator:
         self.all_word_line_ids = []
         self.all_word_paragraph_ids = []  # Reset paragraph IDs tracking
         self.word_smoothed_ppl_page = []
+
+        print(f"Processing page: {base_name}")
         page = parse_pagexml_file(xml_file)
         raw_paragraphs = get_raw_paragraphs(xml_doc=page)
         word_line_mappings = get_word_to_line_mapping(xml_doc=page)
 
-        for para_idx in tqdm(raw_paragraphs, desc=f"Processing {base_name} paragraphs"):
+        for para_idx in tqdm(
+            raw_paragraphs, desc=f"Processing {base_name} paragraphs", disable=True
+        ):
 
             # handle empty paragraphs
             if raw_paragraphs[para_idx] == "":
@@ -329,7 +329,7 @@ class ErrorsCalculator:
         Args:
             df (pd.DataFrame): The DataFrame to save.
             out_dir (str): The directory where the CSV file will be saved.
-            file_name (str): The name of the CSV file.  
+            file_name (str): The name of the CSV file.
         """
         if not os.path.exists(out_dir):
             os.makedirs(out_dir)
