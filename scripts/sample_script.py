@@ -1,4 +1,4 @@
-from llms_ocr.sample_lib import print_message
+from llms_ocr.common import print_message
 
 
 def main() -> None:

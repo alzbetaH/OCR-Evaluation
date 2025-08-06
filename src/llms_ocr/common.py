@@ -1,32 +1,53 @@
 import torch
 import math
 import re
+import unicodedata
 
-
-def print_message(message: str) -> None:
-    """
-    Print a message to the console.
-    Args:
-        message (str): The message to print.
-    """
-    print(message)
+# ------------------------------Chunking Analysis -------------------------------
 
 
 def is_page_number(paragraph: str) -> bool:
+    """Checks if the paragraph is a page number.
+    Args:
+        paragraph (str): The input paragraph to check.
+    Returns:
+        bool: True if the paragraph is a page number, False otherwise.
+    """
     pattern = re.compile(r"^(?:[—\-]\s*)?\d+(?:\s*[—\-])?$")
     match = bool(pattern.fullmatch(paragraph.strip()))
     return match
 
 
 def merge_split_words(text):
+    """Merges split words in the text.
+    Args:
+        text (str): The input text from which to merge split words.
+    Returns:
+        str: The text with split words merged.
+    """
     return re.sub(r"⸗\n*", "", text)
 
 
 def remove_newlines(text):
+    """Removes excessive newlines from the text.
+    Args:
+        text (str): The input text from which to remove newlines.
+    Returns:
+        str: The text with excessive newlines removed, replaced by a single space.
+    """
     return re.sub(r"\n+", " ", text)
 
 
 def perplexity(text: str, model, tokenizer, max_length=512) -> float:
+    """Calculates the perplexity of a given text using a language model.
+    Args:
+        text (str): The input text for which to calculate perplexity.
+        model: The language model to use for perplexity calculation.
+        tokenizer: The tokenizer corresponding to the language model.
+        max_length (int): The maximum length of the input text to consider.
+    Returns:
+        float: The perplexity of the input text.
+    """
 
     inputs = tokenizer(text, return_tensors="pt", truncation=True)
 
@@ -39,6 +60,13 @@ def perplexity(text: str, model, tokenizer, max_length=512) -> float:
 
 
 def get_raw_paragraphs(xml_doc=None):
+    """Extracts raw paragraphs from an XML document.
+    Args:
+        xml_doc: An XML document object containing text regions and lines.
+    Returns:
+        dict: A dictionary where keys are paragraph IDs and values are the concatenated text of lines
+              within each paragraph.
+    """
     raw_paragraphs = {}
     for paragraph in xml_doc.text_regions:
         text = "\n".join(line.text for line in paragraph.lines if line.text is not None)
@@ -47,6 +75,15 @@ def get_raw_paragraphs(xml_doc=None):
 
 
 def chunk_text_by_sentence(paragraph_text, nlp_model, window_size=2, overlap_size=1):
+    """Splits the paragraph text into chunks of sentences with a specified overlap.
+    Args:
+        paragraph_text (str): The input paragraph text to split.
+        nlp_model: A spaCy NLP model for sentence segmentation.
+        window_size (int): The number of sentences in each chunk.
+        overlap_size (int): The number of sentences to overlap between chunks.
+    Returns:
+        list: A list of strings, each containing a chunk of sentences.
+    """
     doc = nlp_model(paragraph_text)
     sentences = [sent.text.strip() for sent in doc.sents if sent.text.strip()]
     chunks = []
@@ -73,18 +110,28 @@ def chunk_text_by_sentence(paragraph_text, nlp_model, window_size=2, overlap_siz
 
 
 def chunk_text_by_word(text, chunk_size=15, overlap_size=5):
+    """Splits the text into chunks of words with a specified overlap.
+
+    Args:
+        text (str): The input text to split.
+        chunk_size (int): The size of each chunk (in words).
+        overlap_size (int): The size of the overlap between chunks (in words).
+
+    Returns:
+        list: A list of dictionaries, each containing the chunk text and its word IDs.
+    """
 
     words = text.split()
     processed_chunks_data = []  # This will store our list of dictionaries
     step = chunk_size - overlap_size
 
     if not words:
-        print("Warning: No words found in the text. Returning empty list.")
+        print("No words found in the text. Returning empty list.")
         return []
 
     if step <= 0:
         print(
-            f"Warning: overlap_size ({overlap_size}) is too large or equal to chunk_size ({chunk_size}). "
+            f"Overlap_size ({overlap_size}) is too large or equal to chunk_size ({chunk_size}). "
             f"Setting step to 1 to ensure progress."
         )
         step = 1
@@ -204,8 +251,6 @@ GERMAN_ABBREVIATIONS = {
 }
 
 # Helpers for abbreviation protection and splitting
-
-import unicodedata
 
 
 def replace_historical_chars(text):
