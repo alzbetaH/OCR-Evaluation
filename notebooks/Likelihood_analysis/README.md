@@ -4,7 +4,7 @@ This notebook implements a method to detect potential OCR (Optical Character Rec
 
 
 ## Overview
-The project consists of two main components:
+This directory consists of two main components:
 
 Log-Likelihood Analysis Notebook
 
