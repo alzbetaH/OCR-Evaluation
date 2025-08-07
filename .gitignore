@@ -163,6 +163,7 @@ data
 .github
 
 data/
+last_version
 
 # Ignore pretrained model weights
 pretrained_weights/

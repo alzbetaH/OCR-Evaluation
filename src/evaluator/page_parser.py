@@ -45,6 +45,11 @@ class Page:
             for line in region.lines:
                 yield from line.words
 
+    def iter_words_with_line_id(self) -> Iterable[tuple[str, Word]]:
+        for region in self.text_regions:
+            for line in region.lines:
+                for word in line.words:
+                    yield (region.id, line.id, word)
 
     def get_amount_of_error_vs_total(self) -> Tuple[int, int]:
         total = 0
