@@ -100,13 +100,13 @@ Shows side-by-side plots and correlation metrics so you can see how closely each
 ##  GUI Screenshots  
 
 ### Main Interface  
-![Main GUI View](ocr_gui/screenshots/main_view.png)  
+![Main GUI View](OCR_GUI/screenshots/main_view.png)  
 
 ### Evaluation  
-![Method Selector](ocr_gui/screenshots/evaluation.png)  
+![Method Selector](OCR_GUI/screenshots/evaluation.png)  
 
 ### Book Scores View  
-![Book Scores](ocr_gui/screenshots/book_scores.png)  
+![Book Scores](OCR_GUI/screenshots/book_scores.png)  
 
 
 ---
