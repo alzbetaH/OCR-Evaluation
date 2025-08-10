@@ -1,5 +1,40 @@
+
 # OCR LLMs
-This project is about post-hoc OCR evaluation by using LLMs.
+
+This project focuses on OCR evaluation using multiple approaches, including Large Language Models (LLMs) and traditional NLP techniques.
+The goal is to automatically detect and score OCR errors after OCR has been performed, across both supervised and unsupervised evaluation methods.
+
+---
+
+## Project Overview
+
+* **Approaches**:
+  We implement and compare various OCR quality estimation approaches:
+
+  * **Supervised** 
+  * **Unsupervised Chunks-based** 
+  * **Unsupervised Likelihood-based** 
+
+  
+* **Jupyter Notebooks**:
+  All methods are also demonstrated in the `notebooks/` directory for exploration and testing.
+        
+  * Each approach has its own folder with a dedicated `README.md` explaining how to run it.
+  
+* **Interactive GUI**:
+  A Flask-based OCR Quality Estimation web app allows you to visualize predictions, view OCR text, and compare results interactively and it also has its own `README.md`.
+
+---
+
+## 📁 Project Structure
+
+```
+notebooks/      # Jupyter notebooks for all approaches (each contains its own README)
+ocr_gui/        # OCR Quality Estimation web app (contains its own README)
+src/            # Core modules, scoring methods, and evaluation functions
+data/           # Example datasets (images, PAGE-XML, and related resources)
+
+```
 
 ## Project setup
 
@@ -18,25 +53,15 @@ Install `uv` on your system:
 
 Verify that uv is correctly installed by running `uv --version`.
 
-From the root directory run:
-
-    uv run scripts/sample_script.py
-
-By running this command, .venv will be created and synchronized properly. 
-
-Alternatively you can use python for executing your script, but before every execution update the environment manually by running:
-
 - Linux
 ```shell
     uv sync
     source .venv/bin/activate
-    python scripts/sample_script.py
 ```
 - Windows
 ```shell
     uv sync
     source .venv\Scripts\activate
-    python scripts/sample_script.py
 ```
 Dependencies and libraries can be installed simply by running:
 
@@ -50,18 +75,62 @@ Dependencies and libraries can be installed simply by running:
 ```
 
 For more information about `uv` check the documentation here **[uv-docs](https://docs.astral.sh/uv/)**.
+---
 
-## Project structure
+## GUI 
 
-- `notebooks`
-    - jupyter notebooks for project developing
-- `scripts` 
-    - python scripts
-- `src/llms_ocr` 
-    - custom modules, functions required by our project
+* **Method Selector**: Choose between enabled methods
+* **Sidebar**: Navigate through document pages
+* **Main View**: Display page image, OCR text, or overlays
+* **Right Panel**: See statistics 
+* **Left Panel**: Search and sort based on the predicted scores
+
+* **Evaluation**: Opens the dataset visualization interface.
+Compares predicted error rates to ground truth and automatic evaluations.
+Shows side-by-side plots and correlation metrics so you can see how closely each method matches the real annotated data.
+
+* **Average Score Books**: Opens the book level statistics view. Displays per-book mean score, median score, and number of pages.
+
+    Outputs:
+
+    * `book_summaries.csv` → per-book average, median
+    * `pagescores.csv` → all page scores
+
+
+##  GUI Screenshots  
+
+### Main Interface  
+![Main GUI View](OCR_GUI/screenshots/main_view.png)  
+
+### Evaluation  
+![Method Selector](OCR_GUI/screenshots/evaluation.png)  
+
+### Book Scores View  
+![Book Scores](OCR_GUI/screenshots/book_scores.png)  
+
+
+---
+
+## Supervised Script Usage
+
+To run the **supervised** pipeline manually and generate:
+
+* `pagescores.csv` (per-page scores)
+* `book_summaries.csv` (aggregated per-book stats)
+
+Go to the GUI folder and run:
+
+```bash
+cd ocr_gui
+python supervised_runner.py
+```
+
+
+1. Train or load the supervised regression model.
+2. Score all pages in the configured dataset.
+3. Save the results to the book scores folder.
+
+---
 
 
 
-# Data
-The data so far consists of normalized and not normalized images together with the PAGE-XML files, which are the results of the OCR engine processing.
-So far we have datasets with and without marginalia - decorative, textual or graphic added in the blank spaces alognside the main body of text.
