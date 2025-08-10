@@ -28,3 +28,13 @@ termcolor~=3.1.0
 ipython~=9.2.0
 evaluate~=0.4.3
 pytorch-lightning~=2.5.1.post0
+
+Flask>=3.0.0
+Flask-CORS>=4.0.0
+Pillow>=10.0.0
+Werkzeug>=3.0.0
+pandas>=1.0
+numpy>=1.18
+matplotlib
+scipy
+tabulate

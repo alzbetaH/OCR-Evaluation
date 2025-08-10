@@ -80,34 +80,6 @@ def calculate_annotated_pages_with_pred_scorer(path_to_dataset: Path,
     return annotated_by_pred
 
 
-def calculate_annotated_pages_with_pred_scorer(path_to_dataset: Path,
-    pred_scorer: ErrorScorerWithGt,) -> Page:
-    dataset_root = Path(path_to_dataset)
-    pred_folder = dataset_root / "d2_0001-0100_without_marginalia"
-
-    annotated_by_pred: List[Page] = []
-
-    for pred_xml in pred_folder.glob("*.xml"):
-        base = pred_xml.stem
-        pred_xml = pred_folder / f"{base}.xml"
-        pred_csv = pred_folder / f"{base}_ocr_errors.csv"
-
-
-        if not pred_xml.exists():
-            continue
-        pred_page = parse_raw_page_from_xml(pred_xml)
-        annotated_pred = pred_scorer.calculate_detailed_error_scores(pred_page, pred_csv)
-
-        annotated_by_pred.append(annotated_pred)
-
-    return annotated_by_pred
-
-
-
-
-
-
-
 
 def calculate_detailed_annotated_pages(
         path_to_dataset: Path,
