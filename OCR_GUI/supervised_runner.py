@@ -14,7 +14,8 @@ import sys
 from pathlib import Path
 import os 
 
-sys.path.append(str(Path(os.getcwd()).parent.parent))
+parent_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+sys.path.append(parent_dir)
 
 import xml.etree.ElementTree as ET
 import re
@@ -34,8 +35,7 @@ import joblib
 import traceback
 import matplotlib.pyplot as plt
 
-parent_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-sys.path.append(parent_dir)
+
 
 from extract_features import extract_filtered_features_from_page
 from src.evaluator.page_parser import parse_raw_page_from_xml, Page, save_pages
@@ -450,6 +450,16 @@ def train_model_from_error_rates(input_dir: Path,
 
 
 def score_books(book_dirs, model, embedder, outdir: Path):
+
+    outdir = Path(outdir)
+    pagescores_csv = outdir / "pagescores.csv"
+    summaries_csv = outdir / "book_summaries.csv"
+
+    #if we already have outputs
+    if pagescores_csv.exists() and summaries_csv.exists():
+        print(f"Loading existing scores from {pagescores_csv}")
+        return pd.read_csv(pagescores_csv)
+    
     rows = []
     for bdir in book_dirs:
         bdir = Path(bdir)
@@ -590,40 +600,52 @@ def run_pipeline_supervised_model(
     dataset_path = Path(dataset_path)
     score_book_dirs = [Path(p) for p in (score_book_dirs or [input_dir])]
 
-    # 1) labels + page error rates (skip if exist unless force)
+    # labels + page error rates (skip if exist)
     if not labels_jsonl.exists():
-        print("[PIPE] Generating word-level labels…")
+        print("Generating word-level labels…")
         generate_word_level_labels(gt_dir, input_dir, labels_jsonl)
         compute_page_error_rates(labels_jsonl, page_error_rates_csv)
     else:
-        print(f"[PIPE] Using existing labels: {labels_jsonl}")
+        print(f"Using existing labels: {labels_jsonl}")
         if not page_error_rates_csv.exists():
             compute_page_error_rates(labels_jsonl, page_error_rates_csv)
 
-    # 2) model
+    # Skip model if XMLs already exist
+    existing_xmls = list(xml_outputs.glob("*.xml"))
+    if existing_xmls:
+        print(f"Found existing XMLs, skipping model training.")
+        return {
+            "predicted_xml_count": len(existing_xmls),
+            "pages_scored": None,
+            "xml_out": str(xml_outputs),
+            "scores_out": None,
+            "model_path": str(model_path if model_path.exists() else "N/A")
+        }
+    
+    # model
     if model_path.exists():
-        print(f"[PIPE] Loading model: {model_path}")
+        print(f"Loading model: {model_path}")
         regressor = joblib.load(model_path)
         embedder = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
     else:
-        print("[PIPE] Training model…")
+        print("Training model…")
         regressor, embedder = train_model_from_error_rates(
             input_dir=input_dir,
             error_rates_csv=page_error_rates_csv,
             model_path=model_path
         )
 
-    # 3) write predicted XMLs to your viewer folder
+    # write predicted XMLs to your viewer folder
     pred_scorer = FinalRegressorPageScorer(regressor, embedder)
     pred_pages = calculate_annotated_pages_with_pred_scorer(dataset_path, pred_scorer)
     xml_outputs.mkdir(parents=True, exist_ok=True)
     written = save_pages(pred_pages, xml_outputs)
-    print(f"[PIPE] Wrote {len(written)} predicted XMLs -> {xml_outputs}")
+    print(f"Wrote {len(written)} predicted XMLs -> {xml_outputs}")
 
-    # 4) book scores -> pagescores.csv + book_summaries.csv (+ PNGs)
+    # book scores, pagescores.csv + book_summaries.csv 
     outdir.mkdir(parents=True, exist_ok=True)
     df = score_books(score_book_dirs, regressor, embedder, outdir)
-    print(f"[PIPE] Book scores -> {outdir}")
+    print(f"Book scores -> {outdir}")
 
     return {
         "predicted_xml_count": len(written),

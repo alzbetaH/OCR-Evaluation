@@ -4,10 +4,11 @@ import os
 from datetime import datetime
 import glob
 import re
-from data_set_visualization.data_set_visualization import data_viz_bp
-import csv  
-from supervised_runner import run_pipeline_supervised_model 
+import csv
+from pathlib import Path
 
+from data_set_visualization.data_set_visualization import data_viz_bp
+from supervised_runner import run_pipeline_supervised_model
 from helpers import (
     get_file_size_formatted,
     load_ocr_text_data, load_error_predictions_csv,
@@ -16,40 +17,37 @@ from helpers import (
 )
 
 app = Flask(__name__, static_url_path='/static')
-CORS(app)  
+CORS(app)
 app.register_blueprint(data_viz_bp)
-from pathlib import Path
-
 
 APP_ROOT = Path(__file__).resolve().parent
 
-app.config['PIPELINE_GT_DIR']        = str(APP_ROOT / 'data' / 'd2_0001-0100_with_marginalia')
-app.config['PIPELINE_INPUT_DIR']     = str(APP_ROOT / 'data' / 'd2_0001-0100_without_marginalia')
-app.config['PIPELINE_LABELS_JSONL']  = str(APP_ROOT / 'ocr_project_data' / 'pipeline' / 'word_level_labels.jsonl')
-app.config['PIPELINE_PAGE_RATES_CSV']= str(APP_ROOT / 'ocr_project_data' / 'pipeline' / 'page_error_rates.csv')
-app.config['PIPELINE_MODEL_PATH']    = str(APP_ROOT / 'ocr_project_data' / 'pipeline' / 'rf_regressor.joblib')
-app.config['PIPELINE_DATASET_PATH']  = str(APP_ROOT / 'data')  
+app.config['PIPELINE_GT_DIR'] = str(APP_ROOT / 'ocr_project_data' / 'd2_0001-0100_with_marginalia')
+app.config['PIPELINE_INPUT_DIR'] = str(APP_ROOT / 'ocr_project_data' / 'd2_0001-0100_without_marginalia')
+app.config['PIPELINE_LABELS_JSONL'] = str(APP_ROOT / 'ocr_project_data' / 'pipeline' / 'word_level_labels.jsonl')
+app.config['PIPELINE_PAGE_RATES_CSV'] = str(APP_ROOT / 'ocr_project_data' / 'pipeline' / 'page_error_rates.csv')
+app.config['PIPELINE_MODEL_PATH'] = str(APP_ROOT / 'ocr_project_data' / 'pipeline' / 'rf_regressor.joblib')
+app.config['PIPELINE_DATASET_PATH'] = str(APP_ROOT / 'data')
 
-app.config['BOOK_SCORES_FOLDER'] = 'ocr_project_data/book_scores'
-app.config['BOOK_PAGE_SCORES_CSV'] = os.path.join(app.config['BOOK_SCORES_FOLDER'], 'pagescores.csv')
-app.config['BOOK_SUMMARIES_CSV'] = os.path.join(app.config['BOOK_SCORES_FOLDER'], 'book_summaries.csv')
+app.config['BOOK_SCORES_FOLDER'] = str(APP_ROOT / 'ocr_project_data' / 'book_scores')
+app.config['BOOK_PAGE_SCORES_CSV'] = str(Path(app.config['BOOK_SCORES_FOLDER']) / 'pagescores.csv')
+app.config['BOOK_SUMMARIES_CSV'] = str(Path(app.config['BOOK_SCORES_FOLDER']) / 'book_summaries.csv')
 
-app.config['IMAGES_FOLDER'] = 'data/d2_0001-0100_without_marginalia' 
-app.config['XML_FOLDER'] = 'data/d2_0001-0100_without_marginalia'
-app.config['ERROR_CSV_FOLDER'] = 'ocr_project_data/likelihood'  
-app.config['OCR_TEXT_FOLDER'] = 'ocr_project_data/html_json'  
-app.config['OCR_TEXT_LIKELIHOOD_FOLDER'] = 'ocr_project_data/html_json_likelihood'
-app.config['OCR_TEXT_CHUNKS_FOLDER'] = 'ocr_project_data/html_json_chunks'
-app.config['OCR_TEXT_SUPERVISED_FOLDER'] = 'ocr_project_data/html_json_supervised'
-app.config['CHUNKS_FOLDER'] = 'ocr_project_data/chunks_analysis'  
-app.config['SUPERVISED_FOLDER'] = 'ocr_project_data/supervised_results'  
-app.config['UPLOAD_FOLDER'] = 'uploads'
+app.config['IMAGES_FOLDER'] = str(APP_ROOT / 'ocr_project_data' / 'd2_0001-0100_without_marginalia')
+app.config['XML_FOLDER'] = str(APP_ROOT / 'ocr_project_data' / 'd2_0001-0100_without_marginalia')
+app.config['ERROR_CSV_FOLDER'] = str(APP_ROOT / 'ocr_project_data' / 'likelihood')
+app.config['OCR_TEXT_FOLDER'] = str(APP_ROOT / 'ocr_project_data' / 'html_json')
+app.config['OCR_TEXT_LIKELIHOOD_FOLDER'] = str(APP_ROOT / 'ocr_project_data' / 'html_json_likelihood')
+app.config['OCR_TEXT_CHUNKS_FOLDER'] = str(APP_ROOT / 'ocr_project_data' / 'html_json_chunks')
+app.config['OCR_TEXT_SUPERVISED_FOLDER'] = str(APP_ROOT / 'ocr_project_data' / 'html_json_supervised')
+app.config['CHUNKS_FOLDER'] = str(APP_ROOT / 'ocr_project_data' / 'chunks_analysis')
+app.config['SUPERVISED_FOLDER'] = str(APP_ROOT / 'ocr_project_data' / 'supervised_results')
 
-app.config['TEXT_REGIONS_GT_FOLDER'] = 'ocr_project_data/text_regions_gt'
-app.config['ERROR_OVERLAY_PRED_FOLDER'] = 'ocr_project_data/error_overlay_pred'
-app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024  
+app.config['TEXT_REGIONS_GT_FOLDER'] = str(APP_ROOT / 'ocr_project_data' / 'text_regions_gt')
+app.config['ERROR_OVERLAY_PRED_FOLDER'] = str(APP_ROOT / 'ocr_project_data' / 'error_overlay_pred')
+
+app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024
 app.config['ALLOWED_EXTENSIONS'] = {'png', 'jpg', 'jpeg', 'gif', 'bmp', 'tiff', 'webp', 'pdf'}
-
 
 pages_data = {}  # stores data by method: {'likelihood': [], 'chunks': [], 'supervised': []}
 
@@ -483,7 +481,7 @@ def api_book_page_scores():
 
 
 if __name__ == '__main__':
-    # Run the supervised pipeline at the start
+    # Supervised pipeline at the start
     try:
         res = run_pipeline_supervised_model(
             gt_dir=app.config['PIPELINE_GT_DIR'],
