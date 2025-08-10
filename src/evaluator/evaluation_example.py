@@ -1,4 +1,8 @@
 from pathlib import Path
+import sys
+import os
+parent_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
+sys.path.append(parent_dir)
 
 from sympy import false
 import json
@@ -19,7 +23,7 @@ pred_annotated_pages = calculate_annotated_pages_with_pred_scorer(dataset_path, 
 # example how to load from files
 manually_annotated_pages = load_pages(Path(__file__).resolve().parents[2]/"data/manual_annotation_approach")
 # example how to load data_subset (annotated errors with naive scorer
-subset_pages = load_pages(Path(__file__).resolve().parents[2]/"data/data_subset")
+subset_pages = load_pages(Path(__file__).resolve().parents[2]/"data/chunking_approach")
 
 # how to reduce to subset
 reduce_to_common_page_by_name(gt_annotated_pages, subset_pages)
@@ -30,7 +34,7 @@ reduce_to_common_page_by_name(gt_annotated_pages, subset_pages)
 # print_region_layout_visualization_for_pages(gt_annotated_pages,  Path(__file__).resolve().parents[0]/"output/overlay_visualization")
 
 # how to save pages
-# save_pages(gt_annotated_pages, Path(__file__).resolve().parents[2]/"data/your_approach")
+save_pages(gt_annotated_pages, Path(__file__).resolve().parents[2]/"data/your_approach")
 
 # Statistics
 calulate_statistics_for_page_sets(gt_annotated_pages, manually_annotated_pages, True)
