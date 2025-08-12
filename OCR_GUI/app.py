@@ -56,7 +56,7 @@ ANALYSIS_METHODS = {
     'likelihood': {
         'name': 'Likelihood Analysis',
         'description': 'Based on detected OCR errors from analysis',
-        'available': False,
+        'available': True,
         'folder_key': 'ERROR_CSV_FOLDER',
         'file_suffix': '.xml',
         'text_regions_gt_folder': 'ocr_project_data/text_regions_gt',
@@ -66,7 +66,7 @@ ANALYSIS_METHODS = {
     'chunks': {
         'name': 'Chunks Analysis',
         'description': 'Analyzes text segments and contextual patterns',
-        'available': False, 
+        'available': True, 
         'folder_key': 'CHUNKS_FOLDER',
         'file_suffix': '.xml',
         'text_regions_gt_folder': 'ocr_project_data/text_regions_gt_chunks',

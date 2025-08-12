@@ -17,7 +17,7 @@ const OCRQualityGUI = () => {
             id: 'chunks',
             name: 'Chunks Analysis', 
             description: 'Analyzes text segments and contextual patterns',
-            available: false
+            available: true
         },
         {
             id: 'supervised',
@@ -29,7 +29,7 @@ const OCRQualityGUI = () => {
             id: 'likelihood',
             name: 'Likelihood Analysis',
             description: 'Based on character-level probability scores',
-            available: false
+            available: true
         }
     ];
     
