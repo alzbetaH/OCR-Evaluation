@@ -32,7 +32,6 @@ The goal is to automatically detect and score OCR errors after OCR has been perf
 notebooks/      # Jupyter notebooks for all approaches (each contains its own README)
 ocr_gui/        # OCR Quality Estimation web app (contains its own README)
 src/            # Core modules, scoring methods, and evaluation functions
-data/           # Example datasets (images, PAGE-XML, and related resources)
 
 ```
 
@@ -77,6 +76,49 @@ Dependencies and libraries can be installed simply by running:
 For more information about `uv` check the documentation here **[uv-docs](https://docs.astral.sh/uv/)**.
 ---
 
+##  Run the Web GUI
+
+From the repository root:
+
+```bash
+cd ocr_gui
+python app.py
+```
+
+Then open:
+
+```
+http://localhost:5000
+```
+
+ **Data paths & method configuration:** See **Input Data** in [`ocr_gui/README.md`](ocr_gui/README.md).
+
+---
+
+
+## Supervised Script Usage
+
+To run the **supervised** pipeline manually and generate:
+
+* `pagescores.csv` (per-page scores)
+* `book_summaries.csv` (aggregated per-book stats)
+
+Go to the GUI folder and run:
+
+```bash
+cd ocr_gui
+python supervised_runner.py
+```
+
+
+1. Train or load the supervised regression model.
+2. Score all pages in the configured dataset.
+3. Save the results to the book scores folder.
+
+---
+
+
+
 ## GUI 
 
 * **Method Selector**: Choose between enabled methods
@@ -100,37 +142,16 @@ Shows side-by-side plots and correlation metrics so you can see how closely each
 ##  GUI Screenshots  
 
 ### Main Interface  
-![Main GUI View](OCR_GUI/screenshots/main_view.png)  
+![Main GUI View](ocr_gui/screenshots/main_view.png)  
 
 ### Evaluation  
-![Method Selector](OCR_GUI/screenshots/evaluation.png)  
+![Method Selector](ocr_gui/screenshots/evaluation.png)  
 
 ### Book Scores View  
-![Book Scores](OCR_GUI/screenshots/book_scores.png)  
+![Book Scores](ocr_gui/screenshots/book_scores.png)  
 
 
----
 
-## Supervised Script Usage
-
-To run the **supervised** pipeline manually and generate:
-
-* `pagescores.csv` (per-page scores)
-* `book_summaries.csv` (aggregated per-book stats)
-
-Go to the GUI folder and run:
-
-```bash
-cd ocr_gui
-python supervised_runner.py
-```
-
-
-1. Train or load the supervised regression model.
-2. Score all pages in the configured dataset.
-3. Save the results to the book scores folder.
-
----
 
 
 
