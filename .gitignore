@@ -159,10 +159,8 @@ cython_debug/
 # Custom directories
 .idea
 .vscode
-data
 .github
 
-data/
 last_version
 
 # Ignore pretrained model weights
